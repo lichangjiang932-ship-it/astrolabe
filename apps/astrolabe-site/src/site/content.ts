@@ -35,34 +35,34 @@ export const SIGN_LATIN: Record<SignId, string> = {
   pisces: 'Pisces',
 };
 
-/** 元素配色（与站点 CSS 变量一致）。 */
+/** 元素配色（与站点 CSS 变量一致，沿用主线的柔彩）。 */
 export const ELEMENT_COLOR: Record<string, string> = {
-  fire: '#ff7a5e',
-  earth: '#a8d472',
-  air: '#8fb6ff',
-  water: '#5ec9dd',
+  fire: '#f19d95',
+  earth: '#b7d897',
+  air: '#ccb5fb',
+  water: '#8ccfdc',
 };
 
 /**
  * 十二星座各自的主色。
  *
- * 不是随机取色：四个元素各占一段色域 —— 火象是红橙金、土象是苔绿与褐、
- * 风象是天蓝与薄荷、水象是青蓝与紫罗兰。星体环因此形成一条完整光谱，
+ * 不是随机取色：四个元素各占一段色域 —— 火象是珊瑚与蜜金、土象是苔绿与古铜、
+ * 风象是天蓝与薄荷、水象是青与紫罗兰。星体环因此形成一条完整光谱，
  * 同时仍能靠色相归属读出元素。
  */
 export const SIGN_COLOR: Record<SignId, string> = {
-  aries: '#ff7a5e',
-  taurus: '#e5a64f',
-  gemini: '#8fb6ff',
-  cancer: '#5ec9dd',
-  leo: '#ffc85c',
-  virgo: '#a8d472',
-  libra: '#f2a6cf',
-  scorpio: '#bb82e8',
-  sagittarius: '#ff9a5c',
-  capricorn: '#b09a72',
-  aquarius: '#63e0d2',
-  pisces: '#7f9dff',
+  aries: '#ff9e8a',
+  taurus: '#f0c98f',
+  gemini: '#a9c4ff',
+  cancer: '#8fd8e8',
+  leo: '#ffcf7a',
+  virgo: '#b6dc8a',
+  libra: '#f4b3dd',
+  scorpio: '#c79cf0',
+  sagittarius: '#ffab7d',
+  capricorn: '#cbb694',
+  aquarius: '#8ae8d8',
+  pisces: '#9fb4ff',
 };
 
 /** 星体中文名。 */
@@ -81,14 +81,14 @@ export const PLANET_CN: Record<string, string> = {
 
 /** 相位配色（与站点 CSS 变量一致）。 */
 export const ASPECT_COLOR: Record<string, string> = {
-  conjunction: '#f0c27b',
-  sextile: '#56d8b4',
-  square: '#ff7a5e',
-  trine: '#7fb2ff',
-  opposition: '#ef6ba8',
-  semisextile: '#8d87a8',
-  semisquare: '#c98f52',
-  quincunx: '#7a7096',
+  conjunction: '#f7c7a4',
+  sextile: '#98ddd0',
+  square: '#f19d95',
+  trine: '#a9c4ff',
+  opposition: '#f5a5b5',
+  semisextile: '#9a8fb5',
+  semisquare: '#d9a86a',
+  quincunx: '#857a9e',
 };
 
 /** 相位性质中文名。 */
@@ -100,16 +100,16 @@ export const ASPECT_NATURE_CN: Record<string, string> = {
 
 /** 十星各自的色相：由日月的暖金渐次走向外行星的冷色。 */
 export const PLANET_COLOR: Record<string, string> = {
-  sun: '#ffd98a',
-  moon: '#e8e3d2',
-  mercury: '#7fb2ff',
-  venus: '#f2a6cf',
-  mars: '#ff7a5e',
-  jupiter: '#f2a154',
-  saturn: '#b09a72',
-  uranus: '#63e0d2',
-  neptune: '#7f9dff',
-  pluto: '#bb82e8',
+  sun: '#ffd9a0',
+  moon: '#f7d9c8',
+  mercury: '#a9c4ff',
+  venus: '#f5a5b5',
+  mars: '#f19d95',
+  jupiter: '#f0c98f',
+  saturn: '#cbb694',
+  uranus: '#8ae8d8',
+  neptune: '#9fb4ff',
+  pluto: '#c79cf0',
 };
 
 /**
@@ -117,18 +117,18 @@ export const PLANET_COLOR: Record<string, string> = {
  * 1-5-9、2-6-10、3-7-11、4-8-12 各成一组，对应四元素。
  */
 export const HOUSE_COLOR: Record<number, string> = {
-  1: '#ff7a5e',
-  5: '#ff7a5e',
-  9: '#ff7a5e',
-  2: '#a8d472',
-  6: '#a8d472',
-  10: '#a8d472',
-  3: '#7fb2ff',
-  7: '#7fb2ff',
-  11: '#7fb2ff',
-  4: '#5ec9dd',
-  8: '#5ec9dd',
-  12: '#5ec9dd',
+  1: '#f19d95',
+  5: '#f19d95',
+  9: '#f19d95',
+  2: '#b7d897',
+  6: '#b7d897',
+  10: '#b7d897',
+  3: '#ccb5fb',
+  7: '#ccb5fb',
+  11: '#ccb5fb',
+  4: '#8ccfdc',
+  8: '#8ccfdc',
+  12: '#8ccfdc',
 };
 
 /** 四种盘式各自的强调色。 */
@@ -146,14 +146,14 @@ export const MODE_COLOR: Record<string, string> = {
  * 向下滚动就像沿着一条光谱移动，这是页面不显得单调的主要来源。
  */
 export const SECTION_ACCENT: Record<string, string> = {
-  precision: '#56d8b4',
-  live: '#f0c27b',
-  signs: '#f2a6cf',
-  houses: '#7fb2ff',
-  planets: '#ff9a5c',
-  aspects: '#bb82e8',
-  modes: '#63e0d2',
-  engine: '#e5a64f',
+  precision: '#98ddd0',
+  live: '#f7c7a4',
+  signs: '#f5a5b5',
+  houses: '#a9c4ff',
+  planets: '#f19d95',
+  aspects: '#c79cf0',
+  modes: '#8ae8d8',
+  engine: '#f0c98f',
 };
 
 export const ELEMENT_LABEL: Record<string, string> = {

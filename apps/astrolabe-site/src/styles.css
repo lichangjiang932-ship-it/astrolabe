@@ -4,49 +4,52 @@
    ============================================================ */
 
 :root {
-  /* —— 底色：午夜天文台 —— */
-  --void: #05070c;
-  --void-soft: #090d15;
-  --void-lift: #0e141f;
+  /* —— 底色：与主线一致的深紫夜幕 —— */
+  --void: #130e23;
+  --void-soft: #191329;
+  --void-lift: #211832;
+  --void-deep: #0d0918;
+  --wash: #3d295d;
 
   /* —— 面板 —— */
-  --panel: rgba(255, 255, 255, 0.03);
-  --panel-hi: rgba(255, 255, 255, 0.055);
-  --panel-solid: #0b0f18;
+  --panel: rgba(255, 255, 255, 0.035);
+  --panel-hi: rgba(255, 255, 255, 0.062);
+  --panel-solid: #211832;
 
   /* —— 线条 —— */
-  --line: rgba(198, 214, 240, 0.11);
-  --line-hi: rgba(198, 214, 240, 0.2);
-  --line-gold: rgba(240, 194, 123, 0.36);
+  --line: rgba(216, 196, 255, 0.13);
+  --line-hi: rgba(216, 196, 255, 0.24);
+  --line-gold: rgba(247, 199, 164, 0.38);
 
-  /* —— 文字 —— */
-  --text: #eef2f8;
-  --muted: #9aa6bd;
-  --dim: #6a7590;
-  --faint: #4a5366;
+  /* —— 文字：暖象牙白，不用冷白 —— */
+  --text: #fcf0e8;
+  --muted: #c2b3d1;
+  --dim: #948aad;
+  --faint: #6a5f85;
 
-  /* —— 强调色：每种都有明确角色，不是同一色相的深浅 —— */
-  --gold: #f0c27b;
-  --gold-hi: #fbe7bf;
-  --amber: #f2a154;
-  --jade: #56d8b4;
-  --coral: #ff7a5e;
-  --magenta: #ef6ba8;
-  --azure: #7fb2ff;
-  --violet: #bb82e8;
-  --moss: #a8d472;
-  --mint: #63e0d2;
+  /* —— 强调：桃金 + 紫罗兰 + 薄荷 —— */
+  --gold: #f7c7a4;
+  --gold-hi: #ffe3c4;
+  --amber: #f0a154;
+  --jade: #98ddd0;
+  --coral: #ff9e8a;
+  --magenta: #f5a5b5;
+  --azure: #a9c4ff;
+  --violet: #d3b7fc;
+  --moss: #b7d897;
+  --mint: #8ae8d8;
 
   /* 兼容旧变量名 */
   --iris: var(--violet);
-  --aqua: var(--mint);
-  --rose: var(--magenta);
+  --aqua: #98ddd0;
+  --rose: #f5a5b5;
+  --green: #a0dfbd;
 
-  /* —— 四元素 —— */
-  --fire: #ff7a5e;
-  --earth: #a8d472;
-  --air: #7fb2ff;
-  --water: #5ec9dd;
+  /* —— 四元素（主线柔彩） —— */
+  --fire: #f19d95;
+  --earth: #b7d897;
+  --air: #ccb5fb;
+  --water: #8ccfdc;
 
   /* —— 字体 —— */
   --f-display: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', Georgia,
@@ -60,10 +63,14 @@
   --gutter: clamp(1.25rem, 4.6vw, 5.5rem);
   --rail: clamp(2.75rem, 4.4vw, 5rem);
   --section-y: clamp(5rem, 11vh, 9.5rem);
+  --radius: 12px;
 
-  /* —— 全站光谱：十二星座色 + 相位色，供分隔线与渐变取用 —— */
-  --spectrum: #ff7a5e, #e5a64f, #ffc85c, #ff9a5c, #a8d472, #b09a72, #5ec9dd, #63e0d2, #8fb6ff,
-    #7f9dff, #bb82e8, #f2a6cf;
+  /* —— 全站光谱 —— */
+  --spectrum: #ff9e8a, #f0c98f, #ffcf7a, #ffab7d, #b6dc8a, #cbb694, #8fd8e8, #8ae8d8, #a9c4ff,
+    #9fb4ff, #c79cf0, #f4b3dd;
+
+  --shadow: 0 20px 54px #0b061b55;
+  --shadow-lg: 0 28px 80px #0b061b70;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
@@ -228,17 +235,12 @@ a {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(64rem 46rem at 78% -14rem, rgba(240, 194, 123, 0.14), transparent 66%),
-    radial-gradient(52rem 40rem at 6% 16rem, rgba(86, 216, 180, 0.1), transparent 68%),
-    radial-gradient(48rem 36rem at 92% 62rem, rgba(239, 107, 168, 0.09), transparent 70%);
+    radial-gradient(62rem 44rem at 76% -12rem, rgba(122, 62, 186, 0.34), transparent 66%),
+    radial-gradient(48rem 38rem at 4% 14rem, rgba(70, 150, 176, 0.2), transparent 68%),
+    radial-gradient(46rem 36rem at 94% 60rem, rgba(214, 106, 150, 0.2), transparent 70%),
+    radial-gradient(52rem 40rem at 40% 96rem, rgba(247, 199, 164, 0.14), transparent 70%);
 }
 
-/**
- * 多色 mesh 渐变层。
- *
- * 四团不同色相的柔光缓慢漂移，并随页面滚动整体位移 ——
- * 这是「颜色不单一」的主要来源：背景始终在变色，但从不抢内容的注意力。
- */
 .veil__mesh {
   position: absolute;
   inset: -25%;
@@ -250,13 +252,13 @@ a {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(34rem 26rem at 22% 28%, rgba(255, 122, 94, 0.3), transparent 66%),
-    radial-gradient(38rem 30rem at 78% 18%, rgba(240, 194, 123, 0.26), transparent 66%),
-    radial-gradient(34rem 28rem at 62% 74%, rgba(187, 130, 232, 0.28), transparent 66%),
-    radial-gradient(40rem 28rem at 34% 86%, rgba(94, 201, 221, 0.26), transparent 66%),
-    radial-gradient(30rem 24rem at 96% 52%, rgba(239, 107, 168, 0.22), transparent 66%),
-    radial-gradient(26rem 22rem at 6% 62%, rgba(168, 212, 114, 0.16), transparent 66%);
-  filter: blur(38px) saturate(126%);
+    radial-gradient(34rem 26rem at 20% 26%, rgba(211, 183, 252, 0.32), transparent 66%),
+    radial-gradient(38rem 30rem at 78% 16%, rgba(245, 165, 181, 0.28), transparent 66%),
+    radial-gradient(34rem 28rem at 64% 72%, rgba(152, 221, 208, 0.24), transparent 66%),
+    radial-gradient(40rem 28rem at 32% 86%, rgba(247, 199, 164, 0.24), transparent 66%),
+    radial-gradient(30rem 24rem at 96% 50%, rgba(169, 196, 255, 0.24), transparent 66%),
+    radial-gradient(26rem 22rem at 6% 60%, rgba(241, 157, 149, 0.18), transparent 66%);
+  filter: blur(42px) saturate(130%);
   animation: mesh-drift 48s ease-in-out infinite alternate;
 }
 
@@ -487,14 +489,13 @@ a {
 .hero__title span {
   display: block;
   background: linear-gradient(
-    102deg,
-    #fbe7bf 0%,
-    #f0c27b 16%,
-    #ff9a5c 33%,
-    #ef6ba8 50%,
-    #bb82e8 66%,
-    #7fb2ff 82%,
-    #63e0d2 100%
+    100deg,
+    #ffe3c4 0%,
+    #f7c7a4 20%,
+    #f5a5b5 44%,
+    #d3b7fc 68%,
+    #98ddd0 88%,
+    #a9c4ff 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -789,36 +790,36 @@ a {
 
 /* —— 每章一个色相：编号、标题上标与背景晕染都跟着章节走 —— */
 .sec--precision {
-  --sec: #56d8b4;
-  --sec-wash: rgba(86, 216, 180, 0.075);
+  --sec: #98ddd0;
+  --sec-wash: rgba(152, 221, 208, 0.085);
 }
 .sec--live {
-  --sec: #f0c27b;
-  --sec-wash: rgba(240, 194, 123, 0.075);
+  --sec: #f7c7a4;
+  --sec-wash: rgba(247, 199, 164, 0.085);
 }
 .sec--signs {
-  --sec: #f2a6cf;
-  --sec-wash: rgba(242, 166, 207, 0.075);
+  --sec: #f5a5b5;
+  --sec-wash: rgba(245, 165, 181, 0.085);
 }
 .sec--houses {
-  --sec: #7fb2ff;
-  --sec-wash: rgba(127, 178, 255, 0.075);
+  --sec: #a9c4ff;
+  --sec-wash: rgba(169, 196, 255, 0.085);
 }
 .sec--planets {
-  --sec: #ff9a5c;
-  --sec-wash: rgba(255, 154, 92, 0.075);
+  --sec: #f19d95;
+  --sec-wash: rgba(241, 157, 149, 0.085);
 }
 .sec--aspects {
-  --sec: #bb82e8;
-  --sec-wash: rgba(187, 130, 232, 0.075);
+  --sec: #c79cf0;
+  --sec-wash: rgba(199, 156, 240, 0.085);
 }
 .sec--modes {
-  --sec: #63e0d2;
-  --sec-wash: rgba(99, 224, 210, 0.075);
+  --sec: #8ae8d8;
+  --sec-wash: rgba(138, 232, 216, 0.085);
 }
 .sec--engine {
-  --sec: #e5a64f;
-  --sec-wash: rgba(229, 166, 79, 0.075);
+  --sec: #f0c98f;
+  --sec-wash: rgba(240, 201, 143, 0.085);
 }
 
 .sec::before {
@@ -946,21 +947,24 @@ a {
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+  gap: clamp(0.7rem, 1.4vw, 1rem);
 }
 
 .stat {
   position: relative;
   padding: clamp(1.4rem, 2.6vw, 2.2rem);
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-  transition: background 0.55s var(--ease);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--void-soft), var(--void-soft)) padding-box,
+    linear-gradient(150deg, rgba(247, 199, 164, 0.3), rgba(211, 183, 252, 0.14) 46%, transparent) border-box;
+  box-shadow: var(--shadow);
+  transition: transform 0.55s var(--ease), box-shadow 0.55s var(--ease);
 }
 
 .stat:hover {
-  background: var(--panel-hi);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
 }
 
 .stat__value {
@@ -1007,9 +1011,13 @@ a {
 
 .note {
   padding: clamp(1.3rem, 2.4vw, 1.9rem);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--panel);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--void-soft), var(--void-soft)) padding-box,
+    linear-gradient(150deg, rgba(211, 183, 252, 0.24), rgba(152, 221, 208, 0.1) 46%, transparent)
+      border-box;
+  box-shadow: var(--shadow);
 }
 
 .note h3 {
@@ -1155,6 +1163,287 @@ a {
   color: var(--dim);
 }
 
+/* ============================================================
+   自建日期 / 时间控件
+   ============================================================ */
+
+.datepicker {
+  position: relative;
+}
+
+.datepicker__row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+
+.datepicker__row .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.datepicker__toggle {
+  flex: 0 0 auto;
+  width: 2.9rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-hi);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.32);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.35s var(--ease), color 0.35s var(--ease),
+    background 0.35s var(--ease);
+}
+
+.datepicker__toggle:hover,
+.datepicker__toggle.is-on {
+  border-color: var(--gold);
+  color: var(--gold-hi);
+  background: rgba(247, 199, 164, 0.1);
+}
+
+.input.is-error {
+  border-color: var(--coral);
+}
+
+.datepicker__error {
+  margin: 0.45rem 0 0;
+  font-size: 0.72rem;
+  color: var(--coral);
+}
+
+.cal {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  padding: 0.85rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--void-lift), var(--void-lift)) padding-box,
+    linear-gradient(150deg, rgba(247, 199, 164, 0.4), rgba(211, 183, 252, 0.18) 48%, transparent)
+      border-box;
+  box-shadow: var(--shadow-lg);
+}
+
+.cal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.cal__title {
+  font-family: var(--f-display);
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.cal__nav {
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-hi);
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.cal__nav:hover {
+  border-color: var(--gold);
+  color: var(--gold-hi);
+}
+
+.cal__week,
+.cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.cal__week {
+  margin-bottom: 0.3rem;
+}
+
+.cal__week span {
+  text-align: center;
+  font: 500 0.62rem/1 var(--f-mono);
+  color: var(--faint);
+}
+
+.cal__day {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+
+.cal__day:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+}
+
+.cal__day.is-today {
+  border-color: var(--line-gold);
+  color: var(--gold-hi);
+}
+
+.cal__day.is-on {
+  background: var(--gold);
+  color: #1a1226;
+  font-weight: 600;
+}
+
+.cal__today {
+  width: 100%;
+  margin-top: 0.55rem;
+  padding: 0.42rem;
+  border: 1px solid var(--line-hi);
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.cal__today:hover {
+  border-color: var(--gold);
+  color: var(--gold-hi);
+}
+
+.timefield {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.timefield__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.timefield__clock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.12rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--line-hi);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.34);
+  font: 500 1.45rem/1 var(--f-mono);
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.timefield__clock i {
+  font-style: normal;
+  color: var(--gold);
+  animation: clock-blink 1.6s steps(1, end) infinite;
+}
+
+@keyframes clock-blink {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.35;
+  }
+}
+
+.timefield__now {
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--line-hi);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color 0.35s var(--ease), color 0.35s var(--ease),
+    background 0.35s var(--ease);
+}
+
+.timefield__now:hover {
+  border-color: var(--gold);
+  color: var(--gold-hi);
+  background: rgba(247, 199, 164, 0.1);
+}
+
+.timefield__steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.tstep {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.tstep__label {
+  font: 500 0.62rem/1 var(--f-mono);
+  letter-spacing: 0.16em;
+  color: var(--faint);
+}
+
+.tstep__value {
+  flex: 1 1 auto;
+  text-align: center;
+  font: 500 0.98rem/1 var(--f-mono);
+  color: var(--text);
+}
+
+.tstep__btn {
+  width: 1.65rem;
+  height: 1.65rem;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-hi);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.28s var(--ease), color 0.28s var(--ease),
+    background 0.28s var(--ease);
+}
+
+.tstep__btn:hover {
+  border-color: var(--gold);
+  color: var(--gold-hi);
+  background: rgba(247, 199, 164, 0.12);
+}
+
+.tstep__btn:active {
+  transform: scale(0.92);
+}
+
 .city {
   position: relative;
 }
@@ -1210,9 +1499,12 @@ a {
 .live__hint {
   margin-top: 1.6rem;
   padding: 1.15rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--panel);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--void-soft), var(--void-soft)) padding-box,
+    linear-gradient(150deg, rgba(152, 221, 208, 0.22), transparent 58%) border-box;
+  box-shadow: var(--shadow);
 }
 
 .live__hint__title {
@@ -1373,10 +1665,14 @@ a {
 
 .shichen-readout {
   padding: clamp(1rem, 1.8vw, 1.4rem);
-  border: 1px solid var(--line-hi);
+  border: 1px solid transparent;
   border-left: 2px solid var(--gold);
-  border-radius: 2px;
-  background: linear-gradient(120deg, rgba(240, 194, 123, 0.07), rgba(0, 0, 0, 0.22));
+  border-radius: var(--radius);
+  background:
+    linear-gradient(120deg, rgba(247, 199, 164, 0.1), rgba(33, 24, 50, 0.9) 46%) padding-box,
+    linear-gradient(120deg, rgba(247, 199, 164, 0.4), rgba(211, 183, 252, 0.12) 50%, transparent)
+      border-box;
+  box-shadow: var(--shadow);
 }
 
 .shichen-readout__head {
@@ -1440,11 +1736,13 @@ a {
   display: grid;
   place-items: center;
   padding: clamp(0.8rem, 2vw, 1.6rem);
-  border: 1px solid var(--line);
-  border-radius: 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
   background:
-    radial-gradient(60% 60% at 50% 42%, rgba(122, 92, 190, 0.16), transparent 72%),
-    rgba(0, 0, 0, 0.24);
+    linear-gradient(var(--void-deep), var(--void-deep)) padding-box,
+    radial-gradient(120% 90% at 50% 0%, rgba(211, 183, 252, 0.4), rgba(152, 221, 208, 0.12) 58%, transparent)
+      border-box;
+  box-shadow: var(--shadow-lg);
 }
 
 .live__wheel svg {
@@ -1456,24 +1754,40 @@ a {
 .live__readout {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
+  gap: clamp(0.6rem, 1.2vw, 0.9rem);
 }
 
 .readout {
-  padding: 1rem 1.1rem;
-  background: var(--void-soft);
+  padding: 0.95rem 1.05rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--void-soft), var(--void-soft)) padding-box,
+    linear-gradient(160deg, rgba(211, 183, 252, 0.22), transparent 62%) border-box;
 }
 
 .readout__label {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   font: 500 0.62rem/1 var(--f-mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--dim);
+}
+
+.readout__badge {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px var(--badge, var(--gold)), 0 0 14px -5px var(--badge, var(--gold));
+  color: var(--badge, var(--gold));
+  font-size: 0.95rem;
+  font-family: var(--f-display);
 }
 
 .readout__value {
@@ -1492,23 +1806,23 @@ a {
 .live__panels {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: 1px;
+  gap: clamp(0.7rem, 1.4vw, 1rem);
   margin-top: clamp(1rem, 2vw, 1.6rem);
-  background: var(--line);
-  border: 1px solid var(--line);
 }
 
 .live__panels .panel {
-  border: 0;
-  border-radius: 0;
-  background: var(--void-soft);
+  border-radius: var(--radius);
 }
 
 .panel {
   padding: clamp(1.1rem, 2vw, 1.5rem);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--panel);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--void-soft), var(--void-soft)) padding-box,
+    linear-gradient(150deg, rgba(247, 199, 164, 0.26), rgba(211, 183, 252, 0.13) 44%, transparent)
+      border-box;
+  box-shadow: var(--shadow);
 }
 
 .panel__title {
@@ -1890,18 +2204,21 @@ a {
 
 .axis-map {
   margin-top: clamp(1.6rem, 3vw, 2.4rem);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--void-deep), var(--void-deep)) padding-box,
+    linear-gradient(150deg, rgba(152, 221, 208, 0.24), rgba(211, 183, 252, 0.12) 50%, transparent)
+      border-box;
+  box-shadow: var(--shadow);
+  overflow: hidden;
 }
 
 .axis-map svg {
   width: 100%;
   height: auto;
   display: block;
-  background: var(--void);
+  background: transparent;
 }
 
 @media (max-width: 900px) {
@@ -2126,11 +2443,15 @@ a {
 .mode {
   position: relative;
   padding: clamp(1.3rem, 2.4vw, 1.9rem);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--panel);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--void-soft), var(--void-soft)) padding-box,
+    linear-gradient(150deg, rgba(247, 199, 164, 0.26), rgba(211, 183, 252, 0.12) 46%, transparent)
+      border-box;
+  box-shadow: var(--shadow);
   overflow: hidden;
-  transition: transform 0.6s var(--ease), border-color 0.6s var(--ease), background 0.6s var(--ease);
+  transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
 }
 
 .mode::before {
@@ -2139,13 +2460,12 @@ a {
   inset: 0 0 auto;
   height: 2px;
   background: linear-gradient(90deg, var(--mode, var(--gold)), transparent 78%);
-  opacity: 0.75;
+  opacity: 0.85;
 }
 
 .mode:hover {
   transform: translateY(-5px);
-  border-color: var(--mode, var(--line-gold));
-  background: var(--panel-hi);
+  box-shadow: var(--shadow-lg);
 }
 
 .mode__idx {
@@ -2445,5 +2765,20 @@ a {
 .hero__chart {
   position: relative;
   z-index: 1;
+}
+
+.hero__fig {
+  width: 100%;
+  margin: 0.9rem 0 0;
+  text-align: right;
+  white-space: nowrap;
+  font: 400 0.6rem/1 var(--f-mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.hero__fig span {
+  color: var(--gold);
 }
 

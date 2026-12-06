@@ -65,6 +65,9 @@ export function Hero() {
         <div className="hero__wheel">
           <div className="hero__orbit" aria-hidden="true" />
           <SkyWheel chart={chart} className="hero__chart" title="示例本命盘：北京 1990-05-15 12:00" />
+          <p className="hero__fig">
+            <span>FIG. 01</span> · SKY MAP
+          </p>
         </div>
       </div>
 

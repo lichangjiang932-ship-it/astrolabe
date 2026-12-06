@@ -13,6 +13,8 @@ import {
 } from '@astrolabe/core';
 import { SkyWheel } from './SkyWheel';
 import { ShichenDial } from './ShichenDial';
+import { DatePicker } from './DatePicker';
+import { TimeField } from './TimeField';
 import { ELEMENT_COLOR } from '../site/content';
 import { glyph } from '../site/geo';
 import { SHICHEN, shichenMidClock, shichenOfTime, shichenWindow } from '../site/shichen';
@@ -174,13 +176,8 @@ export function LiveChart() {
             <div className="live__aside">
               <form className="live__form" onSubmit={(event) => event.preventDefault()}>
               <label className="field">
-                <span>出生日期</span>
-                <input
-                  className="input input--mono input--native"
-                  type="date"
-                  value={date}
-                  onChange={(event) => setDate(event.target.value)}
-                />
+                <span>出生日期 · 公历</span>
+                <DatePicker value={date} onChange={setDate} />
               </label>
 
               <label className="field">
@@ -190,13 +187,7 @@ export function LiveChart() {
                     {shichen.name}
                   </em>
                 </span>
-                <input
-                  className="input input--mono input--native"
-                  type="time"
-                  step={1}
-                  value={time}
-                  onChange={(event) => setTime(event.target.value)}
-                />
+                <TimeField value={time} onChange={setTime} />
               </label>
 
               <div className="field">
@@ -329,21 +320,25 @@ export function LiveChart() {
                   <div className="live__readout">
                     <Readout
                       label="太阳 · Sun"
+                      color="#ffd9a0"
                       value={describe(chart.planets.find((p) => p.id === 'sun')!.longitude)}
                       meta={`${chart.placements.find((p) => p.planet === 'sun')!.house} 宫`}
                     />
                     <Readout
                       label="月亮 · Moon"
+                      color="#f7d9c8"
                       value={describe(chart.planets.find((p) => p.id === 'moon')!.longitude)}
                       meta={`${chart.placements.find((p) => p.planet === 'moon')!.house} 宫`}
                     />
                     <Readout
                       label="上升 · Asc"
+                      color="#f19d95"
                       value={describe(chart.angles.ascendant)}
                       meta={`${SIGNS[signOf(chart.angles.ascendant)].name} · 命宫`}
                     />
                     <Readout
                       label="命主星 · Ruler"
+                      color="#f7c7a4"
                       value={
                         chart.chartRuler
                           ? {
@@ -651,15 +646,19 @@ function Readout({
   label,
   value,
   meta,
+  color,
 }: {
   label: string;
   value: { name: string; symbol: string; degree: string };
   meta: string;
+  color: string;
 }) {
   return (
     <div className="readout">
       <div className="readout__label">
-        <span aria-hidden="true">{value.symbol}</span>
+        <span className="readout__badge" style={{ '--badge': color } as React.CSSProperties}>
+          {value.symbol}
+        </span>
         {label}
       </div>
       <div className="readout__value">{value.name}</div>
