@@ -1,0 +1,27 @@
+{
+  "name": "astrolabe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "西方占星本命盘排盘与可视化工具集（核心库 / React 组件库 / 演示站）",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @astrolabe/core && npm run build -w @astrolabe/react && npm run build -w @astrolabe/web",
+    "build:packages": "npm run build -w @astrolabe/core && npm run build -w @astrolabe/react",
+    "dev": "npm run build:packages && npm run dev -w @astrolabe/web",
+    "storybook": "npm run build:packages && npm run storybook -w @astrolabe/react",
+    "build-storybook": "npm run build:packages && npm run build-storybook -w @astrolabe/react",
+    "test": "npm run test -w @astrolabe/core && npm run test -w @astrolabe/react",
+    "typecheck": "npm run typecheck -w @astrolabe/core && npm run typecheck -w @astrolabe/react && npm run typecheck -w @astrolabe/web"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

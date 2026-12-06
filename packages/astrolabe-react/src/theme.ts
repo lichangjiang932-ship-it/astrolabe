@@ -1,0 +1,192 @@
+import type { AspectBody } from '@astrolabe/core';
+
+/** 盘面配色与排版参数。 */
+export interface AstrolabeTheme {
+  /** 盘面底色 */
+  background: string;
+  /** 可选的仪表外圈。 */
+  rim?: string;
+  /** 圆环与分割线 */
+  ring: string;
+  /** 主文字 */
+  text: string;
+  /** 次要文字 */
+  muted: string;
+  /** 宫位线 */
+  houseLine: string;
+  /** 刻度线 */
+  tick: string;
+  /** 行运星体高亮色 */
+  transit: string;
+  /** 本命星体颜色 */
+  natal: string;
+  /** 字体 */
+  font: string;
+  /** 行运叠加透明度 */
+  transitOpacity: number;
+  /** 相位线颜色表 */
+  aspectColors: Record<string, string>;
+  /** 十二星座环的四元素配色 */
+  elementColors: Record<string, string>;
+  /** 背景透明度 */
+  backdrop: string;
+}
+
+/** 元素配色：火（暖红）/ 土（苔绿）/ 风（灰蓝）/ 水（靛蓝）。 */
+export const ELEMENT_COLORS: Record<string, string> = {
+  fire: '#e2705f',
+  earth: '#7fa65a',
+  air: '#8fa3c4',
+  water: '#5f92b8',
+};
+
+export const defaultTheme: AstrolabeTheme = {
+  background: '#12131a',
+  ring: '#4b4f63',
+  text: '#e8e6e3',
+  muted: '#9a9aa8',
+  houseLine: '#3a3e50',
+  tick: '#5a5e73',
+  transit: '#f0a04b',
+  natal: '#f4f1ea',
+  font: '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif',
+  transitOpacity: 0.55,
+  aspectColors: {
+    conjunction: '#b8443c',
+    sextile: '#2e8b62',
+    square: '#c0392b',
+    trine: '#2f6fb5',
+    opposition: '#7b4fa8',
+    semisextile: '#9aa0a6',
+    semisquare: '#b07d4a',
+    quincunx: '#8d7b5a',
+  },
+  elementColors: ELEMENT_COLORS,
+  backdrop: 'rgba(255,255,255,0.04)',
+};
+
+/** 浅色主题（适合打印与白天阅读）。 */
+export const lightTheme: AstrolabeTheme = {
+  ...defaultTheme,
+  background: '#faf7f1',
+  ring: '#b9b3a6',
+  text: '#2b2823',
+  muted: '#7d7669',
+  houseLine: '#d5cfc2',
+  tick: '#a39c8d',
+  transit: '#c2681a',
+  natal: '#241f1a',
+  aspectColors: {
+    conjunction: '#a8322b',
+    sextile: '#1f7a52',
+    square: '#b0342a',
+    trine: '#205f9e',
+    opposition: '#6b3f93',
+    semisextile: '#8d8577',
+    semisquare: '#96662f',
+    quincunx: '#6e6349',
+  },
+  elementColors: {
+    fire: '#c85a44',
+    earth: '#5f8a3c',
+    air: '#5f7296',
+    water: '#3d7099',
+  },
+  backdrop: 'rgba(0,0,0,0.05)',
+};
+
+/** 盘面几何参数（viewBox 坐标，半径 100）。 */
+export interface WheelGeometry {
+  /** 外圈半径（星座环外沿） */
+  zodiacOuter: number;
+  /** 星座环内沿 */
+  zodiacInner: number;
+  /** 星座符号所在半径 */
+  signGlyphRadius: number;
+  /** 星体符号所在半径 */
+  planetRadius: number;
+  /** 星体度数标签半径 */
+  degreeRadius: number;
+  /** 宫位数字半径 */
+  houseNumberRadius: number;
+  /** 相位线裁剪半径 */
+  aspectClip: number;
+  /** 上升点黄经 */
+  ascendant: number;
+}
+
+export const defaultGeometry: Omit<WheelGeometry, 'ascendant'> = {
+  zodiacOuter: 100,
+  // 星座环带加宽到 18 单位：星座符号（半径 89）与度数数字（半径 97.5）各占一层，
+  // 不再像以前那样都挤在半径 92 而互相压住。
+  zodiacInner: 82,
+  signGlyphRadius: 89,
+  planetRadius: 71,
+  // 度数标签放在两环上（58 与 48），交替错开。
+  // 径向间距按「半宽之和 × 1.41」留足：标签与自己的符号永远在同一角度，
+  // 斜向时径向间距只有 0.707 折算到屏幕，所以 58 是实测不压住符号的位置（需 ≥ 58.5 以内）。
+  degreeRadius: 58,
+  // 宫位数字让开内环标签（圆心 39、半径 3.8 到 42.8，内环标签下沿 45.6）
+  houseNumberRadius: 39,
+  aspectClip: 36,
+};
+
+/**
+ * 黄经 → 盘面角度（自 12 点方向起，逆时针为正）。
+ *
+ * 约定：上升点位于 9 点方向（角度 90°），黄道度数沿逆时针方向递增，
+ * 这与西方占星标准盘面一致（北半球）。
+ */
+export function screenAngle(longitude: number, ascendant: number): number {
+  return (((longitude - ascendant + 90) % 360) + 360) % 360;
+}
+
+/** 黄经 → 盘面坐标。 */
+export function project(longitude: number, radius: number, ascendant: number): { x: number; y: number } {
+  const angle = (screenAngle(longitude, ascendant) * Math.PI) / 180;
+  return {
+    x: -Math.sin(angle) * radius,
+    y: -Math.cos(angle) * radius,
+  };
+}
+
+/** 环上两点之间的路径（用于相位弦线）。 */
+export function chord(
+  from: { longitude: number },
+  to: { longitude: number },
+  radius: number,
+  ascendant: number,
+): string {
+  const a = project(from.longitude, radius, ascendant);
+  const b = project(to.longitude, radius, ascendant);
+  return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} L ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
+}
+
+/** 相位两端点的名称映射。 */
+export const ASPECT_BODY_LABEL: Record<string, string> = {
+  sun: '太阳',
+  moon: '月亮',
+  mercury: '水星',
+  venus: '金星',
+  mars: '火星',
+  jupiter: '木星',
+  saturn: '土星',
+  uranus: '天王星',
+  neptune: '海王星',
+  pluto: '冥王星',
+  ascendant: '上升点',
+  midheaven: '天顶点',
+};
+
+/**
+ * 强制占星符号使用「文本呈现」。
+ *
+ * ♈ ♉ ☉ ♀ 等字符在多数系统里默认是 emoji 呈现，会被渲染成彩色方块；
+ * 追加变体选择符 U+FE0E 后可退回单色字形。
+ */
+export function glyph(symbol: string): string {
+  return `${symbol}\uFE0E`;
+}
+export function bodyLabel(id: AspectBody | string): string {
+  return ASPECT_BODY_LABEL[id] ?? String(id);
+}

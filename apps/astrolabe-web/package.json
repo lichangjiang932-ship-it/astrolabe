@@ -1,0 +1,26 @@
+{
+  "name": "@astrolabe/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "星盘演示站：输入出生信息，生成本命盘与行运盘并给出中文解读",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@astrolabe/core": "*",
+    "@astrolabe/react": "*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

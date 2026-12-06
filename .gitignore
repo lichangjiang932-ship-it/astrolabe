@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist.bak/
+storybook-static/
+coverage/
+*.tsbuildinfo
+.DS_Store
+.probe/
+.tmp/
+.storybook-build.log
+storybook-static/
+*.log
+.playwright-cli/
+output/
