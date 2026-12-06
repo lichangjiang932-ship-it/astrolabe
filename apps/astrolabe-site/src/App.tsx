@@ -58,13 +58,49 @@ function ToTop() {
   );
 }
 
+/**
+ * 把阅读进度写进 --scroll，
+ * 背景的彩色光斑会随页面下移而移动 —— 滚动时整页的色温都在变化。
+ */
+function useScrollField() {
+  useEffect(() => {
+    const root = document.documentElement;
+    let ticking = false;
+
+    const update = () => {
+      const max = root.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      root.style.setProperty('--scroll', progress.toFixed(4));
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+}
+
 export function App() {
   useReveal();
+  useScrollField();
 
   return (
     <>
       <div className="veil" aria-hidden="true">
         <div className="veil__glow" />
+        <div className="veil__mesh">
+          <div className="veil__mesh-inner" />
+        </div>
         <div className="veil__grid" />
         <div className="veil__grain" />
       </div>
@@ -72,6 +108,7 @@ export function App() {
       <Nav />
       <main>
         <Hero />
+        <div className="spectrum-bar" aria-hidden="true" />
         <Marquee />
         <Precision />
         <LiveChart />

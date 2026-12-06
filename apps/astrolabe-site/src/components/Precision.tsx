@@ -30,7 +30,7 @@ const STATS = [
 /** 01 精度 —— 用可核对的数字说明这套内核的立场。 */
 export function Precision() {
   return (
-    <section className="sec" id="precision">
+    <section className="sec sec--precision" id="precision">
       <div className="shell sec__grid">
         <div className="sec__rail">
           <span className="sec__num">01</span>

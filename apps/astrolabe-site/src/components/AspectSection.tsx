@@ -97,7 +97,7 @@ function AspectDial() {
 /** 06 相位 —— 两个星体之间的几何关系。 */
 export function AspectSection() {
   return (
-    <section className="sec sec--alt" id="aspects">
+    <section className="sec sec--alt sec--aspects" id="aspects">
       <div className="shell sec__grid">
         <div className="sec__rail">
           <span className="sec__num">06</span>

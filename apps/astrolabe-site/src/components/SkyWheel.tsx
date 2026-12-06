@@ -11,7 +11,7 @@ import {
   type PlanetId,
 } from '@astrolabe/core';
 import { WHEEL, annulusSector, glyph, polar, project, screenAngle, spreadAngles } from '../site/geo';
-import { ASPECT_COLOR, ELEMENT_COLOR } from '../site/content';
+import { ASPECT_COLOR, SIGN_COLOR } from '../site/content';
 
 const ASPECT_SYMBOL = new Map(
   [...ASPECTS, ...MINOR_ASPECTS].map((aspect) => [aspect.id, aspect.symbol]),
@@ -133,15 +133,16 @@ export function SkyWheel({
         {SIGNS.map((sign, index) => {
           const a0 = screenAngle(index * 30, asc);
           const a1 = screenAngle((index + 1) * 30, asc);
-          const color = ELEMENT_COLOR[sign.element];
+          const color = SIGN_COLOR[sign.id];
           const mid = polar((a0 + a1) / 2, WHEEL.signGlyph);
           return (
             <g key={sign.id}>
               <path
                 d={annulusSector(WHEEL.zodiacOuter, WHEEL.zodiacInner, a0, a1)}
                 fill={color}
-                fillOpacity={0.11}
-                stroke="rgba(212,201,255,0.16)"
+                fillOpacity={0.15}
+                stroke={color}
+                strokeOpacity={0.26}
                 strokeWidth={0.35}
               />
               <text
@@ -150,7 +151,7 @@ export function SkyWheel({
                 className="w-sign"
                 fontSize={7.4}
                 fill={color}
-                fillOpacity={0.92}
+                fillOpacity={0.95}
                 textAnchor="middle"
                 dominantBaseline="central"
               >

@@ -37,10 +37,32 @@ export const SIGN_LATIN: Record<SignId, string> = {
 
 /** 元素配色（与站点 CSS 变量一致）。 */
 export const ELEMENT_COLOR: Record<string, string> = {
-  fire: '#ff8e6b',
-  earth: '#a8c97c',
-  air: '#c2b1fa',
-  water: '#77c2e6',
+  fire: '#ff7a5e',
+  earth: '#a8d472',
+  air: '#8fb6ff',
+  water: '#5ec9dd',
+};
+
+/**
+ * 十二星座各自的主色。
+ *
+ * 不是随机取色：四个元素各占一段色域 —— 火象是红橙金、土象是苔绿与褐、
+ * 风象是天蓝与薄荷、水象是青蓝与紫罗兰。星体环因此形成一条完整光谱，
+ * 同时仍能靠色相归属读出元素。
+ */
+export const SIGN_COLOR: Record<SignId, string> = {
+  aries: '#ff7a5e',
+  taurus: '#e5a64f',
+  gemini: '#8fb6ff',
+  cancer: '#5ec9dd',
+  leo: '#ffc85c',
+  virgo: '#a8d472',
+  libra: '#f2a6cf',
+  scorpio: '#bb82e8',
+  sagittarius: '#ff9a5c',
+  capricorn: '#b09a72',
+  aquarius: '#63e0d2',
+  pisces: '#7f9dff',
 };
 
 /** 星体中文名。 */
@@ -59,13 +81,13 @@ export const PLANET_CN: Record<string, string> = {
 
 /** 相位配色（与站点 CSS 变量一致）。 */
 export const ASPECT_COLOR: Record<string, string> = {
-  conjunction: '#f2c98b',
-  sextile: '#79d6c6',
-  square: '#ff8a6b',
-  trine: '#8fb8ff',
-  opposition: '#c79ae8',
+  conjunction: '#f0c27b',
+  sextile: '#56d8b4',
+  square: '#ff7a5e',
+  trine: '#7fb2ff',
+  opposition: '#ef6ba8',
   semisextile: '#8d87a8',
-  semisquare: '#b07d4a',
+  semisquare: '#c98f52',
   quincunx: '#7a7096',
 };
 
@@ -74,6 +96,64 @@ export const ASPECT_NATURE_CN: Record<string, string> = {
   harmonious: '顺畅',
   challenging: '张力',
   neutral: '融合',
+};
+
+/** 十星各自的色相：由日月的暖金渐次走向外行星的冷色。 */
+export const PLANET_COLOR: Record<string, string> = {
+  sun: '#ffd98a',
+  moon: '#e8e3d2',
+  mercury: '#7fb2ff',
+  venus: '#f2a6cf',
+  mars: '#ff7a5e',
+  jupiter: '#f2a154',
+  saturn: '#b09a72',
+  uranus: '#63e0d2',
+  neptune: '#7f9dff',
+  pluto: '#bb82e8',
+};
+
+/**
+ * 十二宫按三合局分组着色：
+ * 1-5-9、2-6-10、3-7-11、4-8-12 各成一组，对应四元素。
+ */
+export const HOUSE_COLOR: Record<number, string> = {
+  1: '#ff7a5e',
+  5: '#ff7a5e',
+  9: '#ff7a5e',
+  2: '#a8d472',
+  6: '#a8d472',
+  10: '#a8d472',
+  3: '#7fb2ff',
+  7: '#7fb2ff',
+  11: '#7fb2ff',
+  4: '#5ec9dd',
+  8: '#5ec9dd',
+  12: '#5ec9dd',
+};
+
+/** 四种盘式各自的强调色。 */
+export const MODE_COLOR: Record<string, string> = {
+  Natal: '#f0c27b',
+  Synastry: '#ef6ba8',
+  Return: '#ff7a5e',
+  Progression: '#63e0d2',
+};
+
+/**
+ * 章节色相。
+ *
+ * 每个章节有自己的主色，编号、标题上标与背景晕染都跟着它走 ——
+ * 向下滚动就像沿着一条光谱移动，这是页面不显得单调的主要来源。
+ */
+export const SECTION_ACCENT: Record<string, string> = {
+  precision: '#56d8b4',
+  live: '#f0c27b',
+  signs: '#f2a6cf',
+  houses: '#7fb2ff',
+  planets: '#ff9a5c',
+  aspects: '#bb82e8',
+  modes: '#63e0d2',
+  engine: '#e5a64f',
 };
 
 export const ELEMENT_LABEL: Record<string, string> = {

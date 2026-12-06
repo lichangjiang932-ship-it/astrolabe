@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { SIGNS } from '@astrolabe/core';
 import { glyph } from '../site/geo';
 import {
-  ELEMENT_COLOR,
   ELEMENT_GROUPS,
   ELEMENT_LABEL,
   MODALITY_GROUPS,
   MODALITY_LABEL,
   PLANET_CN,
+  SIGN_COLOR,
   SIGN_LATIN,
   SIGN_SPAN,
 } from '../site/content';
@@ -24,7 +24,7 @@ export function SignMatrix() {
   );
 
   return (
-    <section className="sec" id="signs">
+    <section className="sec sec--signs" id="signs">
       <div className="shell sec__grid">
         <div className="sec__rail">
           <span className="sec__num">03</span>
@@ -71,7 +71,7 @@ export function SignMatrix() {
               <article
                 className="sign"
                 key={sign.id}
-                style={{ '--accent': ELEMENT_COLOR[sign.element] } as React.CSSProperties}
+                style={{ '--accent': SIGN_COLOR[sign.id] } as React.CSSProperties}
               >
                 <div className="sign__glyph">{glyph(sign.symbol)}</div>
                 <h3 className="sign__name">{sign.name}</h3>

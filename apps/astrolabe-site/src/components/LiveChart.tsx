@@ -12,8 +12,10 @@ import {
   type PlanetId,
 } from '@astrolabe/core';
 import { SkyWheel } from './SkyWheel';
+import { ShichenDial } from './ShichenDial';
 import { ELEMENT_COLOR } from '../site/content';
 import { glyph } from '../site/geo';
+import { SHICHEN, shichenMidClock, shichenOfTime, shichenWindow } from '../site/shichen';
 
 const HOUSE_SYSTEM_OPTIONS: { value: HouseSystem; label: string }[] = [
   { value: 'placidus', label: 'Placidus 普拉西德' },
@@ -63,10 +65,16 @@ export function LiveChart() {
   const matches = useMemo(() => (query.trim() ? searchCities(query, 8) : []), [query]);
   const city = getCityById(cityId);
 
+  /** 实际用于排盘的当地钟表时间。时辰只是同一时间的另一种读法，不替换钟点。 */
+  const effective = { date, time };
+
+  /** 当前钟点落在哪个时辰。 */
+  const shichen = useMemo(() => shichenOfTime(time), [time]);
+
   const result = useMemo(() => {
     try {
       const chart = computeNatalChart(
-        { date, time, cityId },
+        { date: effective.date, time: effective.time, cityId },
         { houseSystem, nodeType, includeMinorAspects: minor },
       );
       return { chart, error: null as string | null };
@@ -76,9 +84,55 @@ export function LiveChart() {
         error: error instanceof Error ? error.message : '排盘失败，请检查出生信息。',
       };
     }
-  }, [date, time, cityId, houseSystem, nodeType, minor]);
+  }, [effective.date, effective.time, cityId, houseSystem, nodeType, minor]);
 
   const chart = result.chart;
+
+  /**
+   * 整段时辰内的上升点范围 ——
+   * 同一个时辰里的人，上升点可能相差三十度，这是必须说清楚的。
+   */
+  const shichenRange = useMemo(() => {
+    if (!chart) return null;
+    const window = shichenWindow(date, time, shichen);
+
+    const ascOf = (at: { date: string; time: string }) => {
+      try {
+        return computeNatalChart(
+          { date: at.date, time: at.time, cityId },
+          { houseSystem, nodeType, includeMinorAspects: minor },
+        ).angles.ascendant;
+      } catch {
+        return null;
+      }
+    };
+
+    const from = ascOf(window.start);
+    const to = ascOf(window.end);
+    if (from === null || to === null) return null;
+
+    const low = Math.min(from, to);
+    const high = Math.max(from, to);
+    const lowSign = signOf(low);
+    const highSign = signOf(high);
+    const span = highSign - lowSign;
+
+    const label = (longitude: number) => {
+      const sign = SIGNS[signOf(longitude)];
+      const { degree, minute } = splitDegree(longitude);
+      return `${sign.name} ${degree}°${String(minute).padStart(2, '0')}′`;
+    };
+
+    return {
+      shichen,
+      window,
+      low,
+      high,
+      lowLabel: label(low),
+      highLabel: label(high),
+      signs: span === 0 ? 1 : span + 1,
+    };
+  }, [chart, shichen, date, time, cityId, houseSystem, nodeType, minor]);
 
   const tightAspects = useMemo(() => {
     if (!chart) return [];
@@ -100,7 +154,7 @@ export function LiveChart() {
   }, [chart]);
 
   return (
-    <section className="sec sec--alt" id="live">
+    <section className="sec sec--alt sec--live" id="live">
       <div className="shell sec__grid">
         <div className="sec__rail">
           <span className="sec__num">02</span>
@@ -122,7 +176,7 @@ export function LiveChart() {
               <label className="field">
                 <span>出生日期</span>
                 <input
-                  className="input input--mono"
+                  className="input input--mono input--native"
                   type="date"
                   value={date}
                   onChange={(event) => setDate(event.target.value)}
@@ -130,15 +184,40 @@ export function LiveChart() {
               </label>
 
               <label className="field">
-                <span>出生时间 · 当地钟表</span>
+                <span>
+                  出生时间 · 当地钟表
+                  <em style={{ fontStyle: 'normal', color: 'var(--gold)' }}>
+                    {shichen.name}
+                  </em>
+                </span>
                 <input
-                  className="input input--mono"
+                  className="input input--mono input--native"
                   type="time"
                   step={1}
                   value={time}
                   onChange={(event) => setTime(event.target.value)}
                 />
               </label>
+
+              <div className="field">
+                <span>
+                  十二时辰
+                  <em style={{ fontStyle: 'normal', color: 'var(--gold)' }}>
+                    {shichen.start} – {shichen.end}
+                  </em>
+                </span>
+                <ShichenDial
+                  value={shichen.id}
+                  onChange={(id) => {
+                    const picked = SHICHEN.find((item) => item.id === id);
+                    if (picked) setTime(shichenMidClock(picked));
+                  }}
+                />
+                <p className="field__note">
+                  点选时辰会把上面的钟点设为该时辰的代表时刻，
+                  之后仍可手动微调到分钟。晚子时（23:00 后）归属各派不一，本站以当日 00:00 为代表。
+                </p>
+              </div>
 
               <div className="field city">
                 <span>
@@ -223,6 +302,9 @@ export function LiveChart() {
                 <p className="live__hint__title">关于这张盘</p>
                 <ul>
                   <li>时间按<strong>当地钟表时间</strong>输入，历史夏令时由运行时 tzdata 自动还原。</li>
+                  <li>
+                    只知道<strong>时辰</strong>时用「十二时辰」模式：站点会同时给出代表时刻与整段两小时的上升点范围。
+                  </li>
                   <li>出生时间未知时，请到工作台使用日期盘 —— 此时不推断上升与宫位。</li>
                   <li>城市来自内置离线库；同名城市会按省份分组，不按拼音猜。</li>
                   <li>极区请求 Placidus 时自动改用 Porphyry，并在盘面参数中标注实际宫制。</li>
@@ -240,7 +322,7 @@ export function LiveChart() {
                       chart={chart}
                       selected={selected}
                       onSelect={(id) => setSelected((prev) => (prev === id ? null : id))}
-                      title={`本命盘 ${chart.birth.location.name ?? ''} ${date} ${time}`}
+                      title={`本命盘 ${chart.birth.location.name ?? ''} ${effective.date} ${effective.time}`}
                     />
                   </div>
 
@@ -278,6 +360,54 @@ export function LiveChart() {
                       ).toFixed(2)} h UTC`}
                     />
                   </div>
+
+                  {shichenRange && (
+                    <div className="shichen-readout">
+                      <div className="shichen-readout__head">
+                        <span className="shichen-readout__name">
+                          {shichenRange.shichen.name}
+                        </span>
+                        <span className="shichen-readout__moment">
+                          {shichenRange.shichen.moment} · {shichenRange.shichen.animal} ·{' '}
+                          {shichenRange.shichen.wuxing}
+                        </span>
+                      </div>
+                      <dl className="shichen-readout__grid">
+                        <div>
+                          <dt>代表时刻</dt>
+                          <dd>
+                            {shichenRange.window.mid.date} {shichenRange.window.mid.time}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>时辰区间</dt>
+                          <dd>
+                            {shichenRange.window.start.date} {shichenRange.window.start.time} →{' '}
+                            {shichenRange.window.end.date} {shichenRange.window.end.time}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>上升点范围</dt>
+                          <dd>
+                            {shichenRange.lowLabel} — {shichenRange.highLabel}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>跨越星座</dt>
+                          <dd>
+                            {shichenRange.signs} 个
+                            {shichenRange.signs > 1 && (
+                              <span className="warn"> · 命宫不唯一</span>
+                            )}
+                          </dd>
+                        </div>
+                      </dl>
+                      <p className="shichen-readout__note">
+                        同一时辰内上升点可移动约 30°，宫位随之改变。
+                        若记得更精确的钟点，直接把上面的时间拨准即可。
+                      </p>
+                    </div>
+                  )}
                 </>
               )}
             </div>

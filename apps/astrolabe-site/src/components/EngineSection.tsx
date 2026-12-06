@@ -3,7 +3,7 @@ import { ENGINE, HOUSE_SYSTEMS } from '../site/content';
 /** 08 内核 —— 三条主线与可校验的宫位制。 */
 export function EngineSection() {
   return (
-    <section className="sec sec--alt" id="engine">
+    <section className="sec sec--alt sec--engine" id="engine">
       <div className="shell sec__grid">
         <div className="sec__rail">
           <span className="sec__num">08</span>

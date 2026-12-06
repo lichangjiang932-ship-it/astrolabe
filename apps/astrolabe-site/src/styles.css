@@ -4,39 +4,49 @@
    ============================================================ */
 
 :root {
-  /* —— 底色 —— */
-  --void: #07060d;
-  --void-soft: #0b0913;
-  --void-lift: #110d1d;
+  /* —— 底色：午夜天文台 —— */
+  --void: #05070c;
+  --void-soft: #090d15;
+  --void-lift: #0e141f;
 
   /* —— 面板 —— */
-  --panel: rgba(255, 255, 255, 0.028);
-  --panel-hi: rgba(255, 255, 255, 0.052);
-  --panel-solid: #100c1b;
+  --panel: rgba(255, 255, 255, 0.03);
+  --panel-hi: rgba(255, 255, 255, 0.055);
+  --panel-solid: #0b0f18;
 
   /* —— 线条 —— */
-  --line: rgba(212, 201, 255, 0.11);
-  --line-hi: rgba(212, 201, 255, 0.2);
-  --line-gold: rgba(224, 190, 133, 0.34);
+  --line: rgba(198, 214, 240, 0.11);
+  --line-hi: rgba(198, 214, 240, 0.2);
+  --line-gold: rgba(240, 194, 123, 0.36);
 
   /* —— 文字 —— */
-  --text: #f2eefa;
-  --muted: #a49abf;
-  --dim: #6d6488;
-  --faint: #4c4563;
+  --text: #eef2f8;
+  --muted: #9aa6bd;
+  --dim: #6a7590;
+  --faint: #4a5366;
 
-  /* —— 强调 —— */
-  --gold: #e0be85;
-  --gold-hi: #f7e6c4;
-  --iris: #b69df8;
-  --aqua: #79d6c6;
-  --rose: #ffaec0;
+  /* —— 强调色：每种都有明确角色，不是同一色相的深浅 —— */
+  --gold: #f0c27b;
+  --gold-hi: #fbe7bf;
+  --amber: #f2a154;
+  --jade: #56d8b4;
+  --coral: #ff7a5e;
+  --magenta: #ef6ba8;
+  --azure: #7fb2ff;
+  --violet: #bb82e8;
+  --moss: #a8d472;
+  --mint: #63e0d2;
+
+  /* 兼容旧变量名 */
+  --iris: var(--violet);
+  --aqua: var(--mint);
+  --rose: var(--magenta);
 
   /* —— 四元素 —— */
-  --fire: #ff8e6b;
-  --earth: #a8c97c;
-  --air: #c2b1fa;
-  --water: #77c2e6;
+  --fire: #ff7a5e;
+  --earth: #a8d472;
+  --air: #7fb2ff;
+  --water: #5ec9dd;
 
   /* —— 字体 —— */
   --f-display: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', Georgia,
@@ -50,6 +60,10 @@
   --gutter: clamp(1.25rem, 4.6vw, 5.5rem);
   --rail: clamp(2.75rem, 4.4vw, 5rem);
   --section-y: clamp(5rem, 11vh, 9.5rem);
+
+  /* —— 全站光谱：十二星座色 + 相位色，供分隔线与渐变取用 —— */
+  --spectrum: #ff7a5e, #e5a64f, #ffc85c, #ff9a5c, #a8d472, #b09a72, #5ec9dd, #63e0d2, #8fb6ff,
+    #7f9dff, #bb82e8, #f2a6cf;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
@@ -207,22 +221,60 @@ a {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .veil__glow {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(58rem 40rem at 76% -12rem, rgba(122, 92, 190, 0.22), transparent 68%),
-    radial-gradient(46rem 34rem at 8% 22rem, rgba(38, 86, 122, 0.16), transparent 70%);
+    radial-gradient(64rem 46rem at 78% -14rem, rgba(240, 194, 123, 0.14), transparent 66%),
+    radial-gradient(52rem 40rem at 6% 16rem, rgba(86, 216, 180, 0.1), transparent 68%),
+    radial-gradient(48rem 36rem at 92% 62rem, rgba(239, 107, 168, 0.09), transparent 70%);
+}
+
+/**
+ * 多色 mesh 渐变层。
+ *
+ * 四团不同色相的柔光缓慢漂移，并随页面滚动整体位移 ——
+ * 这是「颜色不单一」的主要来源：背景始终在变色，但从不抢内容的注意力。
+ */
+.veil__mesh {
+  position: absolute;
+  inset: -25%;
+  transform: translate3d(calc(var(--scroll, 0) * 7%), calc(var(--scroll, 0) * -11%), 0);
+  transition: transform 0.4s linear;
+}
+
+.veil__mesh-inner {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(34rem 26rem at 22% 28%, rgba(255, 122, 94, 0.3), transparent 66%),
+    radial-gradient(38rem 30rem at 78% 18%, rgba(240, 194, 123, 0.26), transparent 66%),
+    radial-gradient(34rem 28rem at 62% 74%, rgba(187, 130, 232, 0.28), transparent 66%),
+    radial-gradient(40rem 28rem at 34% 86%, rgba(94, 201, 221, 0.26), transparent 66%),
+    radial-gradient(30rem 24rem at 96% 52%, rgba(239, 107, 168, 0.22), transparent 66%),
+    radial-gradient(26rem 22rem at 6% 62%, rgba(168, 212, 114, 0.16), transparent 66%);
+  filter: blur(38px) saturate(126%);
+  animation: mesh-drift 48s ease-in-out infinite alternate;
+}
+
+@keyframes mesh-drift {
+  from {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 1.5%, 0) scale(1.08);
+  }
 }
 
 .veil__grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(90deg, rgba(212, 201, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(212, 201, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(90deg, rgba(198, 214, 240, 0.05) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(198, 214, 240, 0.05) 1px, transparent 1px);
   background-size: 96px 96px;
   mask-image: radial-gradient(120% 80% at 50% 0%, #000 20%, transparent 78%);
   opacity: 0.55;
@@ -231,7 +283,7 @@ a {
 .veil__grain {
   position: absolute;
   inset: -50%;
-  opacity: 0.035;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -434,7 +486,16 @@ a {
 
 .hero__title span {
   display: block;
-  background: linear-gradient(104deg, #f7e6c4 4%, #e0be85 26%, #c79ae8 58%, #8fa7e8 86%);
+  background: linear-gradient(
+    102deg,
+    #fbe7bf 0%,
+    #f0c27b 16%,
+    #ff9a5c 33%,
+    #ef6ba8 50%,
+    #bb82e8 66%,
+    #7fb2ff 82%,
+    #63e0d2 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -641,6 +702,33 @@ a {
 }
 
 /* ============================================================
+   光谱条：十二星座色连成一条，页面顶部的色相索引
+   ============================================================ */
+
+.spectrum-bar {
+  position: relative;
+  z-index: 1;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    #ff7a5e,
+    #e5a64f,
+    #ffc85c,
+    #ff9a5c,
+    #a8d472,
+    #b09a72,
+    #5ec9dd,
+    #63e0d2,
+    #8fb6ff,
+    #7f9dff,
+    #bb82e8,
+    #f2a6cf,
+    #ff7a5e
+  );
+  opacity: 0.85;
+}
+
+/* ============================================================
    跑马灯
    ============================================================ */
 
@@ -699,8 +787,81 @@ a {
   padding-block: var(--section-y);
 }
 
-.sec--alt {
-  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.014) 18%, rgba(255, 255, 255, 0.014) 82%, transparent);
+/* —— 每章一个色相：编号、标题上标与背景晕染都跟着章节走 —— */
+.sec--precision {
+  --sec: #56d8b4;
+  --sec-wash: rgba(86, 216, 180, 0.075);
+}
+.sec--live {
+  --sec: #f0c27b;
+  --sec-wash: rgba(240, 194, 123, 0.075);
+}
+.sec--signs {
+  --sec: #f2a6cf;
+  --sec-wash: rgba(242, 166, 207, 0.075);
+}
+.sec--houses {
+  --sec: #7fb2ff;
+  --sec-wash: rgba(127, 178, 255, 0.075);
+}
+.sec--planets {
+  --sec: #ff9a5c;
+  --sec-wash: rgba(255, 154, 92, 0.075);
+}
+.sec--aspects {
+  --sec: #bb82e8;
+  --sec-wash: rgba(187, 130, 232, 0.075);
+}
+.sec--modes {
+  --sec: #63e0d2;
+  --sec-wash: rgba(99, 224, 210, 0.075);
+}
+.sec--engine {
+  --sec: #e5a64f;
+  --sec-wash: rgba(229, 166, 79, 0.075);
+}
+
+.sec::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    52rem 30rem at 6% 0%,
+    var(--sec-wash, transparent),
+    transparent 72%
+  );
+}
+
+.sec::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--gutter);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--sec, var(--line-hi)) 18%,
+    var(--line-hi) 82%,
+    transparent
+  );
+  opacity: 0.5;
+}
+
+.sec .kicker {
+  color: var(--sec, var(--gold));
+}
+
+.sec__alt {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(255, 255, 255, 0.014) 18%,
+    rgba(255, 255, 255, 0.014) 82%,
+    transparent
+  );
 }
 
 .sec__grid {
@@ -716,7 +877,19 @@ a {
 .sec__num {
   font: 500 0.72rem/1 var(--f-mono);
   letter-spacing: 0.2em;
-  color: var(--gold);
+  color: var(--sec, var(--gold));
+}
+
+.sec__rail::before {
+  content: '';
+  position: absolute;
+  top: 1.78rem;
+  left: 0.09rem;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--sec, var(--gold));
+  box-shadow: 0 0 10px 1px var(--sec, var(--gold));
 }
 
 .sec__rail::after {
@@ -797,13 +970,17 @@ a {
   font-family: var(--f-display);
   font-size: clamp(2.1rem, 4.2vw, 3.4rem);
   line-height: 1;
-  color: var(--text);
+  background: linear-gradient(122deg, #fdf6e8 0%, var(--gold) 42%, var(--coral) 78%, var(--magenta) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .stat__value em {
   font-style: normal;
   font-size: 0.4em;
   color: var(--gold);
+  -webkit-text-fill-color: var(--gold);
 }
 
 .stat__label {
@@ -934,6 +1111,50 @@ a {
   letter-spacing: 0.04em;
 }
 
+/**
+ * 原生日期／时间控件在深色底上常被浏览器画成白底，文字几乎不可读。
+ * 这里强制深色配色方案，并把取图按钮与内部文本都换成站点色。
+ */
+.input--native {
+  color-scheme: dark;
+  background-color: #0c121b;
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.input--native::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.3s var(--ease);
+}
+
+.input--native::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+.input--native::-webkit-datetime-edit,
+.input--native::-webkit-datetime-edit-fields-wrapper,
+.input--native::-webkit-datetime-edit-text,
+.input--native::-webkit-datetime-edit-hour-field,
+.input--native::-webkit-datetime-edit-minute-field,
+.input--native::-webkit-datetime-edit-second-field {
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
+}
+
+.input--native::-webkit-inner-spin-button,
+.input--native::-webkit-clear-button {
+  opacity: 0.55;
+}
+
+.field__note {
+  margin: 0.65rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.68;
+  color: var(--dim);
+}
+
 .city {
   position: relative;
 }
@@ -1026,6 +1247,187 @@ a {
 .live__hint strong {
   font-weight: 400;
   color: var(--text);
+}
+
+/* ============================================================
+   十二时辰
+   ============================================================ */
+
+.shichen {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.shichen__dial {
+  position: relative;
+}
+
+.shichen__dial svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.shichen__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.shichen__name {
+  font-family: var(--f-display);
+  font-size: 1.85rem;
+  line-height: 1.1;
+  color: var(--gold-hi);
+}
+
+.shichen__moment {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.shichen__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  margin-top: 0.2rem;
+  font: 400 0.6rem/1.5 var(--f-mono);
+  letter-spacing: 0.06em;
+  color: var(--faint);
+}
+
+.shichen__seg {
+  cursor: pointer;
+}
+
+.shichen__seg:hover path {
+  stroke-opacity: 0.5;
+}
+
+.shichen__seg:focus-visible {
+  outline: none;
+}
+
+.shichen__seg:focus-visible text {
+  fill: var(--gold-hi);
+}
+
+.shichen__list {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.28rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shichen__chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08rem;
+  width: 100%;
+  padding: 0.32rem 0.1rem;
+  border: 1px solid var(--line-hi);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: border-color 0.35s var(--ease), background 0.35s var(--ease),
+    box-shadow 0.35s var(--ease);
+}
+
+.shichen__chip b {
+  font-family: var(--f-display);
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.shichen__chip span {
+  font: 400 0.52rem/1 var(--f-mono);
+  color: var(--faint);
+}
+
+.shichen__chip:hover {
+  border-color: var(--wuxing);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.shichen__chip.is-on {
+  border-color: var(--wuxing);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 14px -6px var(--wuxing), 0 0 12px -6px var(--wuxing);
+}
+
+.shichen__chip.is-on b {
+  color: var(--wuxing);
+}
+
+.shichen-readout {
+  padding: clamp(1rem, 1.8vw, 1.4rem);
+  border: 1px solid var(--line-hi);
+  border-left: 2px solid var(--gold);
+  border-radius: 2px;
+  background: linear-gradient(120deg, rgba(240, 194, 123, 0.07), rgba(0, 0, 0, 0.22));
+}
+
+.shichen-readout__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.shichen-readout__name {
+  font-family: var(--f-display);
+  font-size: 1.4rem;
+  color: var(--gold-hi);
+}
+
+.shichen-readout__moment {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.shichen-readout__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.9rem 1.4rem;
+  margin: 1.1rem 0 0;
+}
+
+.shichen-readout__grid dt {
+  font: 500 0.6rem/1 var(--f-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.shichen-readout__grid dd {
+  margin: 0.42rem 0 0;
+  font: 400 0.84rem/1.6 var(--f-mono);
+  color: var(--text);
+}
+
+.shichen-readout__note {
+  margin: 1.1rem 0 0;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  line-height: 1.72;
+  color: var(--muted);
+}
+
+.warn {
+  color: var(--coral);
 }
 
 .live__right {
@@ -1731,16 +2133,25 @@ a {
   transition: transform 0.6s var(--ease), border-color 0.6s var(--ease), background 0.6s var(--ease);
 }
 
+.mode::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--mode, var(--gold)), transparent 78%);
+  opacity: 0.75;
+}
+
 .mode:hover {
   transform: translateY(-5px);
-  border-color: var(--line-gold);
+  border-color: var(--mode, var(--line-gold));
   background: var(--panel-hi);
 }
 
 .mode__idx {
   font: 400 0.66rem/1 var(--f-mono);
   letter-spacing: 0.2em;
-  color: var(--gold);
+  color: var(--mode, var(--gold));
 }
 
 .mode__name {

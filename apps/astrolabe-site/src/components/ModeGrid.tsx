@@ -1,9 +1,9 @@
-import { MODES } from '../site/content';
+import { MODE_COLOR, MODES } from '../site/content';
 
 /** 07 四种盘式 —— 本命、合盘、返照、推运。 */
 export function ModeGrid() {
   return (
-    <section className="sec" id="modes">
+    <section className="sec sec--modes" id="modes">
       <div className="shell sec__grid">
         <div className="sec__rail">
           <span className="sec__num">07</span>
@@ -21,7 +21,11 @@ export function ModeGrid() {
 
           <div className="modes" data-reveal>
             {MODES.map((mode) => (
-              <article className="mode" key={mode.index}>
+              <article
+                className="mode"
+                key={mode.index}
+                style={{ '--mode': MODE_COLOR[mode.en] } as React.CSSProperties}
+              >
                 <div className="mode__idx">{mode.index}</div>
                 <h3 className="mode__name">{mode.name}</h3>
                 <p className="mode__en">{mode.en}</p>

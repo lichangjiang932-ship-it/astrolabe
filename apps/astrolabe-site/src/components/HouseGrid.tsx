@@ -1,4 +1,5 @@
 import { HOUSES } from '@astrolabe/core';
+import { HOUSE_COLOR } from '../site/content';
 
 /** 四轴示意图：地平线与子午线把盘面分成四个象限。 */
 function AxisMap() {
@@ -72,7 +73,7 @@ function AxisMap() {
 /** 04 十二宫 —— 十二个生活领域的坐标。 */
 export function HouseGrid() {
   return (
-    <section className="sec sec--alt" id="houses">
+    <section className="sec sec--alt sec--houses" id="houses">
       <div className="shell sec__grid">
         <div className="sec__rail">
           <span className="sec__num">04</span>
@@ -92,7 +93,9 @@ export function HouseGrid() {
             {HOUSES.map((house) => (
               <article className="house" key={house.id}>
                 <div className="house__top">
-                  <span className="house__num">{String(house.id).padStart(2, '0')}</span>
+                  <span className="house__num" style={{ color: HOUSE_COLOR[house.id] }}>
+                    {String(house.id).padStart(2, '0')}
+                  </span>
                   <span className="house__name">{house.name}</span>
                 </div>
                 <p className="house__alias">
