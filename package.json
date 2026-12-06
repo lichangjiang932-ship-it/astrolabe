@@ -9,13 +9,15 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "npm run build -w @astrolabe/core && npm run build -w @astrolabe/react && npm run build -w @astrolabe/web",
+    "build": "npm run build -w @astrolabe/core && npm run build -w @astrolabe/react && npm run build -w @astrolabe/web && npm run build -w @astrolabe/site",
     "build:packages": "npm run build -w @astrolabe/core && npm run build -w @astrolabe/react",
+    "build:site": "npm run build:packages && npm run build -w @astrolabe/site",
     "dev": "npm run build:packages && npm run dev -w @astrolabe/web",
+    "dev:site": "npm run build:packages && npm run dev -w @astrolabe/site",
     "storybook": "npm run build:packages && npm run storybook -w @astrolabe/react",
     "build-storybook": "npm run build:packages && npm run build-storybook -w @astrolabe/react",
     "test": "npm run test -w @astrolabe/core && npm run test -w @astrolabe/react",
-    "typecheck": "npm run typecheck -w @astrolabe/core && npm run typecheck -w @astrolabe/react && npm run typecheck -w @astrolabe/web"
+    "typecheck": "npm run typecheck -w @astrolabe/core && npm run typecheck -w @astrolabe/react && npm run typecheck -w @astrolabe/web && npm run typecheck -w @astrolabe/site"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

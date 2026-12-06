@@ -1,0 +1,89 @@
+import { useEffect, useState } from 'react';
+import { SIGNS } from '@astrolabe/core';
+import { AspectSection } from './components/AspectSection';
+import { EngineSection } from './components/EngineSection';
+import { Footer } from './components/Footer';
+import { Hero } from './components/Hero';
+import { HouseGrid } from './components/HouseGrid';
+import { LiveChart } from './components/LiveChart';
+import { ModeGrid } from './components/ModeGrid';
+import { Nav } from './components/Nav';
+import { PlanetLadder } from './components/PlanetLadder';
+import { Precision } from './components/Precision';
+import { SignMatrix } from './components/SignMatrix';
+import { SIGN_LATIN } from './site/content';
+import { glyph } from './site/geo';
+import { useReveal } from './site/useReveal';
+
+/** 十二星座跑马灯。 */
+function Marquee() {
+  const items = [...SIGNS, ...SIGNS];
+  return (
+    <div className="marquee" aria-hidden="true">
+      <div className="marquee__track">
+        {items.map((sign, index) => (
+          <span className="marquee__item" key={`${sign.id}-${index}`}>
+            <b>{glyph(sign.symbol)}</b>
+            <span>
+              {sign.name} {SIGN_LATIN[sign.id]}
+            </span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** 回到顶部。 */
+function ToTop() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setOn(window.scrollY > window.innerHeight * 0.8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      className={`to-top ${on ? 'is-on' : ''}`}
+      aria-label="回到顶部"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M7 12V2M3 6l4-4 4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    </button>
+  );
+}
+
+export function App() {
+  useReveal();
+
+  return (
+    <>
+      <div className="veil" aria-hidden="true">
+        <div className="veil__glow" />
+        <div className="veil__grid" />
+        <div className="veil__grain" />
+      </div>
+
+      <Nav />
+      <main>
+        <Hero />
+        <Marquee />
+        <Precision />
+        <LiveChart />
+        <SignMatrix />
+        <HouseGrid />
+        <PlanetLadder />
+        <AspectSection />
+        <ModeGrid />
+        <EngineSection />
+      </main>
+      <Footer />
+      <ToTop />
+    </>
+  );
+}

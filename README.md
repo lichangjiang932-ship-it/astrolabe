@@ -12,6 +12,7 @@
 | `@astrolabe/core` | `packages/astrolabe-core` | 框架无关的排盘内核：星体位置、宫位、相位、行运、中文解读文本库、内置城市库 |
 | `@astrolabe/react` | `packages/astrolabe-react` | React 组件库：SVG 盘面、表格、解读面板、出生信息表单（含 Storybook 文档） |
 | `@astrolabe/web` | `apps/astrolabe-web` | 星盘工作台：本命、合盘、返照与推运，附日期盘、交互轮盘与中文解读 |
+| `@astrolabe/site` | `apps/astrolabe-site` | 星盘网站：天体结构图谱展示站，内嵌实时排盘与十二星座／宫位／星体／相位知识结构 |
 
 ```
 星盘/
@@ -19,7 +20,8 @@
 │  ├─ astrolabe-core/      # 排盘内核（可单独发布为 npm 包）
 │  └─ astrolabe-react/     # React 组件库（可单独发布）
 └─ apps/
-   └─ astrolabe-web/       # Vite 演示站
+   ├─ astrolabe-web/       # Vite 演示站
+   └─ astrolabe-site/      # Vite 展示站（网站）
 ```
 
 ## 快速开始
@@ -27,9 +29,10 @@
 ```bash
 npm install          # 安装全部工作区依赖
 npm run dev          # 启动演示站 → http://127.0.0.1:5180
+npm run dev:site     # 启动展示站 → http://127.0.0.1:5181
 npm run storybook    # 启动组件文档 → http://127.0.0.1:6006
 npm test             # 运行 core 和 React 的测试
-npm run build        # 构建 core → react → web
+npm run build        # 构建 core → react → web → site
 ```
 
 `npm run dev` 与 `npm run storybook` 会先构建两个包（演示站引用的是构建产物），
@@ -38,6 +41,24 @@ npm run build        # 构建 core → react → web
 首页载入一份示例。修改出生资料即可更新轮盘与「日 · 月 · 升」概览；宫位制、交点和容许度在「进阶参数」，行运叠加可单独打开。构建后可将 `apps/astrolabe-web/dist/` 部署到静态站点，无需 API 或数据库。
 
 「星夜／晨曦」提供深色与浅色两套盘面配色。图鉴插画为项目内置 SVG，不依赖图床或远程字体。
+
+## 展示站（apps/astrolabe-site）
+
+`@astrolabe/site` 是面向阅读的网站，把内核的结构摊开成九个章节：
+
+| 章节 | 内容 |
+| --- | --- |
+| 01 精度 | 与 Swiss Ephemeris 的对照阈值、离线边界 |
+| 02 活盘 | 可改出生日期／时间／城市的实时本命盘，含盘面参数与十二宫落位 |
+| 03 十二星座 | 元素 × 模式矩阵，可按火土风水、基本固定变动筛选 |
+| 04 十二宫 | 十二宫主题与四轴（ASC / DSC / MC / IC）示意 |
+| 05 十大星体 | 十颗星的主题、摘要与庙旺陷落表 |
+| 06 相位 | 五种主要相位与三种次要相位的角度、容许度与性质 |
+| 07 四种盘式 | 本命、合盘、返照、推运 |
+| 08 内核 | 时间与时区、星历与轴点、宫位与相位三条主线与公式 |
+
+站内盘面由 `@astrolabe/core` 实时计算，与工作台共用同一套内核；
+不使用任何远程字体与图床，构建产物可直接部署为静态站点。
 
 Windows 若构建时报 `esbuild` 无法访问或删除临时文件，可在项目根目录的 PowerShell 中改用项目内临时目录后重试：
 
