@@ -33,6 +33,9 @@ export function Footer() {
             <h4>内核</h4>
             <ul>
               <li>
+                <a href="https://lichangjiang932-ship-it.github.io/astrolabe/">星盘工作台 ↗</a>
+              </li>
+              <li>
                 <a href="#live">实时排盘</a>
               </li>
               <li>

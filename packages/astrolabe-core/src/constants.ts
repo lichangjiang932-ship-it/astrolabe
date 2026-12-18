@@ -135,18 +135,36 @@ export const ASPECT_NATURE_NAMES: Record<AspectDef['nature'], string> = {
   neutral: '融合',
 };
 
-/** 行星尊贵的「庙 / 旺 / 陷 / 落」对应星座。 */
-export const DIGNITY_TABLES: Record<PlanetId, { domicile: number; exaltation: number; detriment: number; fall: number }> = {
-  sun: { domicile: 4, exaltation: 0, detriment: 10, fall: 6 },
-  moon: { domicile: 3, exaltation: 1, detriment: 9, fall: 7 },
-  mercury: { domicile: 2, exaltation: 5, detriment: 8, fall: 11 },
-  venus: { domicile: 1, exaltation: 9, detriment: 7, fall: 3 },
-  mars: { domicile: 0, exaltation: 9, detriment: 6, fall: 3 },
-  jupiter: { domicile: 8, exaltation: 2, detriment: 2, fall: 6 },
-  saturn: { domicile: 9, exaltation: 7, detriment: 3, fall: 0 },
-  uranus: { domicile: 10, exaltation: 8, detriment: 4, fall: 2 },
-  neptune: { domicile: 11, exaltation: 8, detriment: 5, fall: 4 },
-  pluto: { domicile: 7, exaltation: 5, detriment: 1, fall: 10 },
+/** 星座序号：0 = 白羊 … 11 = 双鱼。 */
+export interface DignityTable {
+  /** 入庙（守护）：一星可守护两个星座，如水星掌双子 / 处女。 */
+  domicile: readonly number[];
+  /** 旺相（擢升）。 */
+  exaltation: readonly number[];
+  /** 失势（对宫守护）。 */
+  detriment: readonly number[];
+  /** 落陷（对宫擢升）。 */
+  fall: readonly number[];
+}
+
+/**
+ * 行星尊贵的「庙 / 旺 / 陷 / 落」对应星座。
+ *
+ * 七曜依 William Lilly《Christian Astrology》的经典尊贵表；
+ * 天王星、海王星、冥王星按现代占星通行口径（天王旺天蝎落金牛、海王旺狮子落水瓶、冥王旺白羊落天秤）。
+ * 注意庙 / 陷、旺 / 落必为对宫：失势 = 庙的对宫，落陷 = 旺的对宫。
+ */
+export const DIGNITY_TABLES: Record<PlanetId, DignityTable> = {
+  sun: { domicile: [4], exaltation: [0], detriment: [10], fall: [6] },
+  moon: { domicile: [3], exaltation: [1], detriment: [9], fall: [7] },
+  mercury: { domicile: [2, 5], exaltation: [5], detriment: [8, 11], fall: [11] },
+  venus: { domicile: [1, 6], exaltation: [11], detriment: [0, 7], fall: [5] },
+  mars: { domicile: [0, 7], exaltation: [9], detriment: [1, 6], fall: [3] },
+  jupiter: { domicile: [8, 11], exaltation: [3], detriment: [2, 5], fall: [9] },
+  saturn: { domicile: [9, 10], exaltation: [6], detriment: [3, 4], fall: [0] },
+  uranus: { domicile: [10], exaltation: [7], detriment: [4], fall: [1] },
+  neptune: { domicile: [11], exaltation: [4], detriment: [5], fall: [10] },
+  pluto: { domicile: [7], exaltation: [0], detriment: [1], fall: [6] },
 };
 
 export const DIGNITY_NAMES = {

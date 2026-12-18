@@ -52,10 +52,10 @@ export function PlanetLadder() {
                   </div>
                   <p className="planet__sum">{planet.summary}</p>
                   <div className="planet__rule">
-                    <div>庙 {SIGNS[table.domicile].name}</div>
-                    <div>旺 {SIGNS[table.exaltation].name}</div>
-                    <div>陷 {SIGNS[table.detriment].name}</div>
-                    <div>落 {SIGNS[table.fall].name}</div>
+                    <div>庙 {table.domicile.map((index) => SIGNS[index].name).join(' / ')}</div>
+                    <div>旺 {table.exaltation.map((index) => SIGNS[index].name).join(' / ')}</div>
+                    <div>陷 {table.detriment.map((index) => SIGNS[index].name).join(' / ')}</div>
+                    <div>落 {table.fall.map((index) => SIGNS[index].name).join(' / ')}</div>
                   </div>
                 </div>
               );

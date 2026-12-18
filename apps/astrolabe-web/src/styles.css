@@ -89,12 +89,103 @@ a { color: inherit; }
 }
 
 .app {
+  position: relative;
+  isolation: isolate;
   max-width: 1580px;
   margin-inline: auto;
   padding: 1.2rem clamp(0.75rem, 3vw, 2.75rem) 1.6rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+/* 天幕：极光色晕 + 两层低亮度星点，只做背景，不抢盘面的视觉重心 */
+.app__sky {
+  position: fixed;
+  inset: -2rem;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 38rem at 8% -12%, #7d5fd13b, transparent 70%),
+    radial-gradient(54rem 34rem at 98% 2%, #2c6b8f30, transparent 72%),
+    radial-gradient(46rem 30rem at 52% 114%, #995d8f26, transparent 70%);
+  animation: sky-drift 32s ease-in-out infinite alternate;
+}
+
+.app__sky::before,
+.app__sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.75;
+  animation: sky-twinkle 9s ease-in-out infinite alternate;
+}
+
+.app__sky::before {
+  background-image:
+    radial-gradient(circle at 22px 34px, #fff8 0.65px, transparent 1.5px),
+    radial-gradient(circle at 86px 148px, #fff6 0.55px, transparent 1.3px),
+    radial-gradient(circle at 154px 62px, #fff5 0.5px, transparent 1.2px),
+    radial-gradient(circle at 198px 216px, #fff7 0.6px, transparent 1.4px),
+    radial-gradient(circle at 242px 110px, #fff4 0.5px, transparent 1.2px),
+    radial-gradient(circle at 54px 232px, #fff5 0.55px, transparent 1.3px),
+    radial-gradient(circle at 128px 190px, #ffeddc88 0.6px, transparent 1.4px),
+    radial-gradient(circle at 268px 250px, #fff5 0.5px, transparent 1.2px);
+  background-size: 290px 280px;
+  background-repeat: repeat;
+}
+
+.app__sky::after {
+  background-image:
+    radial-gradient(circle at 68px 92px, #ffe9d099 0.9px, transparent 2.1px),
+    radial-gradient(circle at 308px 58px, #d9c9ff8c 0.85px, transparent 2px),
+    radial-gradient(circle at 214px 262px, #fff1ddaa 0.8px, transparent 1.9px),
+    radial-gradient(circle at 452px 190px, #ffe9d085 0.9px, transparent 2.1px),
+    radial-gradient(circle at 112px 368px, #e6d6ff80 0.8px, transparent 1.9px);
+  background-size: 520px 460px;
+  background-repeat: repeat;
+  animation-duration: 13s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes sky-drift {
+  from { transform: translate3d(-1.2%, -0.8%, 0) scale(1); }
+  to { transform: translate3d(1.2%, 1.4%, 0) scale(1.04); }
+}
+
+@keyframes sky-twinkle {
+  from { opacity: 0.45; }
+  to { opacity: 0.95; }
+}
+
+.app--light .app__sky { display: none; }
+
+@keyframes app-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.app__header,
+.app__modes,
+.app__layout,
+.app__footer {
+  animation: app-rise 0.62s cubic-bezier(0.22, 0.7, 0.24, 1) both;
+}
+
+.app__modes { animation-delay: 0.05s; }
+.app__layout { animation-delay: 0.11s; }
+.app__footer { animation-delay: 0.18s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app__sky,
+  .app__sky::before,
+  .app__sky::after,
+  .app__header,
+  .app__modes,
+  .app__layout,
+  .app__footer {
+    animation: none;
+  }
 }
 
 .app__skip {
@@ -140,11 +231,13 @@ a { color: inherit; }
   font-size: 0.78rem;
   white-space: nowrap;
   cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .app__utility { background: transparent; }
 .app__utility svg { width: 0.97rem; height: 0.97rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.app__utility:hover:not(:disabled), .app__toggle:hover, .app__action:hover:not(:disabled) { border-color: var(--astro-accent); }
+.app__utility:hover:not(:disabled), .app__toggle:hover, .app__action:hover:not(:disabled) { border-color: var(--astro-accent); transform: translateY(-1px); }
+.app__utility--share { min-width: 5.4rem; }
 .app__toggle[aria-pressed='true'] { border-color: var(--astro-accent-border); background: var(--astro-accent-faint); color: var(--astro-accent); }
 .app__action { background: var(--astro-accent); border-color: var(--astro-accent); color: var(--astro-ink); font-weight: 650; }
 
@@ -178,9 +271,13 @@ a { color: inherit; }
 .app__hero h1 span { color: #f5bcb1; background: linear-gradient(116deg, #ffdab1 12%, #f6acc2 52%, #d2b7fa 92%); background-clip: text; -webkit-text-fill-color: transparent; }
 .app__hero-description { margin: 0; max-width: 58ch; color: #e5cfe6; font-size: 0.9rem; }
 .app__hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; margin-top: 0.65rem; }
-.app__hero-link { display: inline-flex; align-items: center; gap: 0.65rem; padding: 0.41rem 0.72rem; border: 1px solid #ffd5b9; border-radius: 0.48rem; background: linear-gradient(115deg, #ffdbb8, #eab3d1); color: #34203d; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
-.app__hero-link:hover { background: #ffe2cc; }
+.app__hero-link { display: inline-flex; align-items: center; gap: 0.65rem; padding: 0.41rem 0.72rem; border: 1px solid #ffd5b9; border-radius: 0.48rem; background: linear-gradient(115deg, #ffdbb8, #eab3d1); color: #34203d; font-size: 0.78rem; font-weight: 700; text-decoration: none; transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease; }
+.app__hero-link:hover { background: #ffe2cc; transform: translateY(-1px); }
 .app__hero-link span { font-size: 1rem; line-height: 1; }
+.app__hero-link--ghost { border-color: #c9a9d6; background: transparent; color: #f3e2ef; font-weight: 600; }
+.app__hero-link--ghost:hover { border-color: #ffd5b9; background: #ffffff1a; }
+.app__hero-facts { display: flex; flex-wrap: wrap; gap: 0.28rem 1.2rem; margin: 0.72rem 0 0; color: #cdb9da; font-size: 0.7rem; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.app__hero-facts b { margin-right: 0.16rem; color: #fbe0c4; font: 600 0.78rem/1 var(--font-index); letter-spacing: 0.03em; }
 .app__hero-status { display: inline-flex; align-items: center; gap: 0.45rem; color: #dccce3; font-size: 0.73rem; }
 .app__hero-status i, .app__sidebar-footer i { flex: none; display: inline-block; width: 0.38rem; height: 0.38rem; border-radius: 50%; margin-right: 0.14rem; background: var(--astro-green); box-shadow: 0 0 0 3px var(--astro-accent-faint); }
 .app__hero-status i { background: #a0dfbd; }
@@ -203,7 +300,9 @@ a { color: inherit; }
   background: linear-gradient(120deg, color-mix(in srgb, var(--mode-color) 8%, var(--astro-panel)), var(--astro-panel) 62%);
   color: var(--astro-text);
   cursor: pointer;
+  transition: border-color 0.2s ease, background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
 }
+.app__mode:hover { transform: translateY(-1px); }
 .app__mode[data-mode='synastry'] { --mode-color: var(--astro-rose); }
 .app__mode[data-mode='return'] { --mode-color: var(--astro-aqua); }
 .app__mode[data-mode='progression'] { --mode-color: var(--astro-iris); }
@@ -312,7 +411,7 @@ a { color: inherit; }
 .app__layer-controls { display: flex; flex-wrap: wrap; gap: 0.34rem; }
 .app__chart-focus { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.65rem; margin-top: 0.55rem; padding: 0.38rem 0.62rem; border: 1px solid color-mix(in srgb, var(--astro-iris) 46%, var(--astro-border)); border-radius: 0.48rem; color: var(--astro-iris); background: color-mix(in srgb, var(--astro-iris) 12%, var(--astro-panel-wheel)); font-size: 0.79rem; }
 .app__wheel { margin-top: 0.08rem; }
-.app__wheel .astrolabe__svg { width: min(100%, clamp(26rem, calc(100svh - 493px), 33rem)); filter: drop-shadow(0 16px 30px #08021039); }
+.app__wheel .astrolabe__svg { width: min(100%, clamp(27rem, calc(100svh - 430px), 35rem)); filter: drop-shadow(0 16px 30px #08021039); }
 .app__wheel .astrolabe__svg:not(.astrolabe__svg--pannable) { touch-action: pan-y; }
 .app__wheel .astrolabe__zoom { max-width: 100%; flex-wrap: wrap; justify-content: center; border-color: var(--astro-border); background: color-mix(in srgb, var(--astro-panel) 83%, var(--astro-iris)); }
 .app__wheel .astrolabe__zoom button { min-width: 1.9rem; min-height: 1.9rem; }
@@ -337,8 +436,8 @@ a { color: inherit; }
 .app__panel { grid-area: notes; overflow: hidden; border-top-color: color-mix(in srgb, var(--astro-rose) 58%, var(--astro-border)); background: linear-gradient(165deg, color-mix(in srgb, var(--astro-rose) 7%, var(--astro-panel-notes)), var(--astro-panel-notes) 12rem); }
 .app__panel-heading { padding: 0.97rem 1rem 0.54rem; }
 .app__panel .app__kicker { color: var(--astro-rose); }
-.app__tabs { display: flex; flex-wrap: wrap; gap: 0.2rem; margin: 0 0.78rem; padding: 0.28rem; border: 1px solid var(--astro-border); border-radius: 0.62rem; background: color-mix(in srgb, var(--astro-panel-notes) 72%, var(--astro-bg)); }
-.app__tabs button { flex: 0 0 auto; min-height: 2.02rem; padding: 0.2rem 0.25rem; border: 1px solid transparent; border-radius: 0.4rem; background: none; color: var(--astro-muted); font-size: 0.77rem; white-space: nowrap; cursor: pointer; }
+.app__tabs { display: flex; flex-wrap: wrap; gap: 0.16rem; margin: 0 0.78rem; padding: 0.3rem; border: 1px solid var(--astro-border); border-radius: 0.62rem; background: color-mix(in srgb, var(--astro-panel-notes) 72%, var(--astro-bg)); }
+.app__tabs button { flex: 0 0 auto; min-height: 2.02rem; padding: 0.2rem 0.28rem; border: 1px solid transparent; border-radius: 0.4rem; background: none; color: var(--astro-muted); font-size: 0.76rem; white-space: nowrap; cursor: pointer; transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease; }
 .app__tabs button:hover { color: var(--astro-text); background: var(--astro-panel-soft); }
 .app__tabs button[aria-pressed='true'] { border-color: color-mix(in srgb, var(--astro-iris) 49%, var(--astro-border)); background: color-mix(in srgb, var(--astro-iris) 18%, var(--astro-panel-soft)); color: var(--astro-text); font-weight: 650; }
 .app__panel-body { padding: 0.84rem 1rem 1.1rem; overflow-x: auto; }
@@ -472,6 +571,8 @@ a { color: inherit; }
 .app__footer strong { font-weight: 550; letter-spacing: 0.08em; }
 .app__footer span { color: var(--astro-accent); }
 .app__footer p { margin: 0; }
+.app__footer-link { color: var(--astro-accent); text-decoration: none; border-bottom: 1px solid var(--astro-accent-border); }
+.app__footer-link:hover { border-bottom-color: var(--astro-accent); }
 .app__print-report { display: none; }
 
 @media (max-width: 68rem) {

@@ -2767,6 +2767,12 @@ a {
   z-index: 1;
 }
 
+/* 轮盘与 FIG. 说明上下排布：横向排会被 flex 挤出视口，右侧的 SKY MAP 会被裁掉。 */
+.hero__wheel {
+  flex-direction: column;
+  align-items: center;
+}
+
 .hero__fig {
   width: 100%;
   margin: 0.9rem 0 0;

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   analyzeTraditionalChart,
   computeComposite,
@@ -39,6 +39,7 @@ import { PlanetDossier } from './PlanetDossier';
 import { TraditionalProfile } from './TraditionalProfile';
 import { DAYLIGHT_WHEEL, OBSERVATORY_WHEEL } from './wheelThemes';
 import { WorkspaceHeader } from './WorkspaceHeader';
+import { buildShareQuery, readShareState, type SharedState } from './share';
 import { DEFAULT_SETTINGS, HOUSE_LABELS, MAX_SOLAR_RETURN_YEAR, MODES, SAMPLE_BIRTH, SAMPLE_PARTNER, calculate, todayInputValue, utcForDate, type Mode, type WorkspaceSettings } from './workspace';
 
 const TABS = [
@@ -57,6 +58,15 @@ type Tab = (typeof TABS)[number]['id'];
 
 const THEME_KEY = 'astrolabe.theme';
 
+/** 首次打开时读取地址栏里的分享参数（无效参数会被逐项忽略）。 */
+const initialShare: SharedState = (() => {
+  try {
+    return typeof window === 'undefined' ? {} : readShareState(window.location.search);
+  } catch {
+    return {};
+  }
+})();
+
 function BirthClock({ birth }: { birth: ResolvedBirth }) {
   const recorded = birth.input.utcOffset !== undefined;
   return (
@@ -69,10 +79,10 @@ function BirthClock({ birth }: { birth: ResolvedBirth }) {
 }
 
 export function App() {
-  const [mode, setMode] = useState<Mode>('natal');
-  const [birth, setBirth] = useState<BirthInput>(SAMPLE_BIRTH);
-  const [birthB, setBirthB] = useState<BirthInput>(SAMPLE_PARTNER);
-  const [settings, setSettings] = useState<WorkspaceSettings>(DEFAULT_SETTINGS);
+  const [mode, setMode] = useState<Mode>(initialShare.mode ?? 'natal');
+  const [birth, setBirth] = useState<BirthInput>(initialShare.birth ?? SAMPLE_BIRTH);
+  const [birthB, setBirthB] = useState<BirthInput>(initialShare.birthB ?? SAMPLE_PARTNER);
+  const [settings, setSettings] = useState<WorkspaceSettings>(() => ({ ...DEFAULT_SETTINGS, ...initialShare.settings }));
   const [tab, setTab] = useState<Tab>('overview');
   const [synastryTab, setSynastryTab] = useState<'synastry' | 'composite'>('synastry');
   const [selectedPlanet, setSelectedPlanet] = useState<PlanetId | null>(null);
@@ -89,6 +99,17 @@ export function App() {
   });
   const archive = useBirthArchive();
   const theme = light ? DAYLIGHT_WHEEL : OBSERVATORY_WHEEL;
+
+  // 把当前盘面状态写回地址栏：复制地址（或点「分享链接」）就是把这张盘发给别人。
+  useEffect(() => {
+    try {
+      const query = buildShareQuery(birth, mode === 'synastry' ? birthB : undefined, settings, mode);
+      const next = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+      window.history.replaceState(null, '', next);
+    } catch {
+      /* 地址栏同步失败不影响排盘。 */
+    }
+  }, [birth, birthB, settings, mode]);
   const currentMode = MODES.find(({ id }) => id === mode)!;
   const comparing = mode === 'synastry';
   const minReturnYear = Number(birth.date.slice(0, 4)) + 1;
@@ -161,6 +182,7 @@ export function App() {
 
   return (
     <div className={light ? 'app app--light' : 'app'}>
+      <div className="app__sky" aria-hidden="true" />
       <a className="app__skip" href="#chart-result">跳到排盘结果</a>
       <WorkspaceHeader light={light} printable={Boolean(active || synastry)} onToggleTheme={() => {
         setLight(!light);
@@ -375,7 +397,7 @@ export function App() {
       ) : null}
       <footer className="app__footer">
         <strong>ASTROLABE <span> / </span> 星盘工作室</strong>
-        <p>计算与档案均留在此设备。占星解读仅供教学与文化参考。</p>
+        <p>十星黄经 ≤ 0.02° · 四轴宫头 ≤ 0.01° · 已与 Swiss Ephemeris 逐点对照 · 计算与档案均留在此设备，解读仅供教学与文化参考 · <a className="app__footer-link" href="atlas/">天体结构图谱 ↗</a></p>
       </footer>
     </div>
   );

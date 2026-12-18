@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  HOUSES,
   PLANETS,
   SIGNS,
   computeNatalChart,
@@ -113,15 +114,19 @@ export function LiveChart() {
     const to = ascOf(window.end);
     if (from === null || to === null) return null;
 
-    const low = Math.min(from, to);
-    const high = Math.max(from, to);
-    const lowSign = signOf(low);
-    const highSign = signOf(high);
-    const span = highSign - lowSign;
+    // 上升点沿黄道移动可能跨过 0° 白羊：不能直接取 min / max，
+    // 否则「白羊 20° → 金牛 5°」会被误写成「金牛 5° → 白羊 20°」。
+    // 先按起止两点的方向展开成不带折返的弧段 [low, high]。
+    const forward = ((to - from) % 360 + 360) % 360;
+    const low = forward <= 180 ? from : to;
+    const high = forward <= 180 ? from + forward : to + (360 - forward);
+    const lowSign = Math.floor(low / 30);
+    const highSign = Math.floor(high / 30);
 
     const label = (longitude: number) => {
-      const sign = SIGNS[signOf(longitude)];
-      const { degree, minute } = splitDegree(longitude);
+      const wrapped = ((longitude % 360) + 360) % 360;
+      const sign = SIGNS[signOf(wrapped)];
+      const { degree, minute } = splitDegree(wrapped);
       return `${sign.name} ${degree}°${String(minute).padStart(2, '0')}′`;
     };
 
@@ -132,7 +137,7 @@ export function LiveChart() {
       high,
       lowLabel: label(low),
       highLabel: label(high),
-      signs: span === 0 ? 1 : span + 1,
+      signs: highSign - lowSign + 1,
     };
   }, [chart, shichen, date, time, cityId, houseSystem, nodeType, minor]);
 
@@ -625,7 +630,7 @@ export function LiveChart() {
                               ? '第七宫 · 婚姻宫'
                               : house === 10
                                 ? '第十宫 · 事业宫'
-                                : `第${'一二三四五六七八九十'[house - 1]}宫`}
+                                : HOUSES[house - 1].name}
                       </span>
                       <span className="row__side" style={{ letterSpacing: '0.08em' }}>
                         {(houseOccupants.get(house) ?? []).join(' ') || '—'}

@@ -11,7 +11,7 @@ function AxisMap() {
   ];
 
   return (
-    <svg viewBox="0 0 640 280" role="img" aria-label="四轴示意图">
+    <svg viewBox="0 0 640 300" role="img" aria-label="四轴示意图">
       <defs>
         <radialGradient id="axis-core" cx="50%" cy="50%" r="50%">
           <stop offset="0" stopColor="#1b1433" />

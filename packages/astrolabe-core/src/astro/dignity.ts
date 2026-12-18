@@ -3,8 +3,9 @@ import type { Dignity, PlanetId } from '../types';
 import { signOf } from '../utils/angles';
 
 /**
- * 计算星体的尊贵状态（庙 / 旺 / 势 / 陷）。
- * 以现代守护星为准，天蝎、水瓶、双鱼采用传统守护星。
+ * 计算星体的尊贵状态（入庙 / 旺相 / 失势 / 落陷）。
+ * 一颗星可同时落在多个尊贵星座（如水星在处女：既入庙又旺相），
+ * 同一时刻只取最强的一档：入庙 > 旺相 > 失势 > 落陷。
  */
 export function computeDignities(
   positions: readonly { id: PlanetId; longitude: number }[],
@@ -14,10 +15,10 @@ export function computeDignities(
     const table = DIGNITY_TABLES[position.id];
     const sign = signOf(position.longitude);
     let kind: Dignity['kind'] | null = null;
-    if (sign === table.domicile) kind = 'domicile';
-    else if (sign === table.exaltation) kind = 'exaltation';
-    else if (sign === table.detriment) kind = 'detriment';
-    else if (sign === table.fall) kind = 'fall';
+    if (table.domicile.includes(sign)) kind = 'domicile';
+    else if (table.exaltation.includes(sign)) kind = 'exaltation';
+    else if (table.detriment.includes(sign)) kind = 'detriment';
+    else if (table.fall.includes(sign)) kind = 'fall';
     if (!kind) continue;
     result.push({
       planet: position.id,

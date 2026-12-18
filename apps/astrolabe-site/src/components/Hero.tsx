@@ -40,6 +40,13 @@ export function Hero() {
             <a className="btn btn--ghost" href="#engine">
               阅读内核
             </a>
+            <a
+              className="btn btn--ghost"
+              href="https://lichangjiang932-ship-it.github.io/astrolabe/"
+            >
+              打开工作台
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
 
           <dl className="hero__meta">
