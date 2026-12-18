@@ -511,7 +511,7 @@ export function LiveChart() {
                 <div className="rows" style={{ marginTop: '1rem' }}>
                   {chart.dignities.map((dignity) => (
                     <div className="row" key={`${dignity.planet}-meaning`}>
-                      <span className="row__glyph" style={{ fontSize: '0.72rem' }}>
+                      <span className="row__glyph" style={{ fontSize: '0.72rem', whiteSpace: 'nowrap', justifySelf: 'center' }}>
                         {dignity.name}
                       </span>
                       <span className="row__main" style={{ whiteSpace: 'normal' }}>
