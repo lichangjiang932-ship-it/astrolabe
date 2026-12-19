@@ -3,79 +3,74 @@
    设计系统：深空底色 / 细发丝线 / 衬线中文标题 / 等宽编号
    ============================================================ */
 
+/* 颜色、线条、字体、阴影与动效全部来自 @astrolabe/design，这里只做别名。
+   也就是说，图谱站与工作台用的是同一套视觉语言。 */
 :root {
-  /* —— 底色：与主线一致的深紫夜幕 —— */
-  --void: #130e23;
-  --void-soft: #191329;
-  --void-lift: #211832;
-  --void-deep: #0d0918;
-  --wash: #3d295d;
+  /* —— 底色 —— */
+  --void: var(--ab-bg);
+  --void-soft: var(--ab-lift);
+  --void-lift: var(--ab-panel-solid);
+  --void-deep: var(--ab-void);
 
-  /* —— 面板 —— */
-  --panel: rgba(255, 255, 255, 0.035);
-  --panel-hi: rgba(255, 255, 255, 0.062);
-  --panel-solid: #211832;
+  /* —— 面板与线条 —— */
+  --panel: var(--ab-panel);
+  --panel-hi: var(--ab-panel-hi);
+  --panel-solid: var(--ab-panel-solid);
+  --line: var(--ab-line);
+  --line-hi: var(--ab-line-hi);
+  --line-gold: var(--ab-line-gold);
 
-  /* —— 线条 —— */
-  --line: rgba(216, 196, 255, 0.13);
-  --line-hi: rgba(216, 196, 255, 0.24);
-  --line-gold: rgba(247, 199, 164, 0.38);
+  /* —— 文字 —— */
+  --text: var(--ab-text);
+  --muted: var(--ab-muted);
+  --dim: var(--ab-dim);
+  --faint: var(--ab-faint);
 
-  /* —— 文字：暖象牙白，不用冷白 —— */
-  --text: #fcf0e8;
-  --muted: #c2b3d1;
-  --dim: #948aad;
-  --faint: #6a5f85;
-
-  /* —— 强调：桃金 + 紫罗兰 + 薄荷 —— */
-  --gold: #f7c7a4;
-  --gold-hi: #ffe3c4;
-  --amber: #f0a154;
-  --jade: #98ddd0;
+  /* —— 强调 —— */
+  --gold: var(--ab-gold);
+  --gold-hi: var(--ab-gold-hi);
+  --amber: var(--ab-amber);
+  --jade: var(--ab-jade);
+  --magenta: var(--ab-magenta);
+  --azure: var(--ab-azure);
+  --violet: var(--ab-violet);
+  --moss: var(--ab-moss);
   --coral: #ff9e8a;
-  --magenta: #f5a5b5;
-  --azure: #a9c4ff;
-  --violet: #d3b7fc;
-  --moss: #b7d897;
   --mint: #8ae8d8;
 
   /* 兼容旧变量名 */
   --iris: var(--violet);
-  --aqua: #98ddd0;
-  --rose: #f5a5b5;
-  --green: #a0dfbd;
+  --aqua: var(--ab-jade);
+  --rose: var(--ab-magenta);
+  --green: var(--ab-ok);
 
-  /* —— 四元素（主线柔彩） —— */
-  --fire: #f19d95;
-  --earth: #b7d897;
-  --air: #ccb5fb;
-  --water: #8ccfdc;
+  /* —— 四元素 —— */
+  --fire: var(--ab-fire);
+  --earth: var(--ab-earth);
+  --air: var(--ab-air);
+  --water: var(--ab-water);
 
   /* —— 字体 —— */
-  --f-display: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', Georgia,
-    'Times New Roman', serif;
-  --f-sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui,
-    -apple-system, 'Segoe UI', sans-serif;
-  --f-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Courier New', monospace;
+  --f-display: var(--ab-f-display);
+  --f-sans: var(--ab-f-sans);
+  --f-mono: var(--ab-f-mono);
 
-  /* —— 节奏 —— */
-  --shell-max: 1560px;
+  /* —— 节奏：版心与圆角跟设计系统一致，长文页保留自己的留白尺度 —— */
+  --shell-max: var(--ab-shell);
   --gutter: clamp(1.25rem, 4.6vw, 5.5rem);
   --rail: clamp(2.75rem, 4.4vw, 5rem);
   --section-y: clamp(5rem, 11vh, 9.5rem);
-  --radius: 12px;
+  --radius: var(--ab-r-md);
 
   /* —— 全站光谱 —— */
   --spectrum: #ff9e8a, #f0c98f, #ffcf7a, #ffab7d, #b6dc8a, #cbb694, #8fd8e8, #8ae8d8, #a9c4ff,
     #9fb4ff, #c79cf0, #f4b3dd;
 
-  --shadow: 0 20px 54px #0b061b55;
-  --shadow-lg: 0 28px 80px #0b061b70;
+  --shadow: var(--ab-shadow-2);
+  --shadow-lg: var(--ab-shadow-3);
 
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
-
-  color-scheme: dark;
+  --ease: var(--ab-ease);
+  --ease-io: var(--ab-ease-io);
 }
 
 *,
@@ -97,7 +92,7 @@ body {
   font: 400 0.95rem/1.72 var(--f-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 button,
@@ -221,128 +216,18 @@ a {
 
 /* ============================================================
    固定装饰层
+   背景幕由设计系统提供（.ab-veil）：两站共用同一片色晕、网格与颗粒。
    ============================================================ */
-
-.veil {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.veil__glow {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(62rem 44rem at 76% -12rem, rgba(122, 62, 186, 0.34), transparent 66%),
-    radial-gradient(48rem 38rem at 4% 14rem, rgba(70, 150, 176, 0.2), transparent 68%),
-    radial-gradient(46rem 36rem at 94% 60rem, rgba(214, 106, 150, 0.2), transparent 70%),
-    radial-gradient(52rem 40rem at 40% 96rem, rgba(247, 199, 164, 0.14), transparent 70%);
-}
-
-.veil__mesh {
-  position: absolute;
-  inset: -25%;
-  transform: translate3d(calc(var(--scroll, 0) * 7%), calc(var(--scroll, 0) * -11%), 0);
-  transition: transform 0.4s linear;
-}
-
-.veil__mesh-inner {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(34rem 26rem at 20% 26%, rgba(211, 183, 252, 0.32), transparent 66%),
-    radial-gradient(38rem 30rem at 78% 16%, rgba(245, 165, 181, 0.28), transparent 66%),
-    radial-gradient(34rem 28rem at 64% 72%, rgba(152, 221, 208, 0.24), transparent 66%),
-    radial-gradient(40rem 28rem at 32% 86%, rgba(247, 199, 164, 0.24), transparent 66%),
-    radial-gradient(30rem 24rem at 96% 50%, rgba(169, 196, 255, 0.24), transparent 66%),
-    radial-gradient(26rem 22rem at 6% 60%, rgba(241, 157, 149, 0.18), transparent 66%);
-  filter: blur(42px) saturate(130%);
-  animation: mesh-drift 48s ease-in-out infinite alternate;
-}
-
-@keyframes mesh-drift {
-  from {
-    transform: translate3d(-1.5%, -1%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(2%, 1.5%, 0) scale(1.08);
-  }
-}
-
-.veil__grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(90deg, rgba(198, 214, 240, 0.05) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(198, 214, 240, 0.05) 1px, transparent 1px);
-  background-size: 96px 96px;
-  mask-image: radial-gradient(120% 80% at 50% 0%, #000 20%, transparent 78%);
-  opacity: 0.55;
-}
-
-.veil__grain {
-  position: absolute;
-  inset: -50%;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 
 /* ============================================================
    顶部导航
+   外壳来自设计系统的 .ab-bar / .ab-brand / .ab-btn，
+   这里只保留章节链接与阅读进度。
    ============================================================ */
 
-.nav {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 60;
-  transition: background 0.5s var(--ease), border-color 0.5s var(--ease), backdrop-filter 0.5s var(--ease);
-  border-bottom: 1px solid transparent;
-}
-
-.nav--solid {
-  background: rgba(7, 6, 13, 0.78);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border-bottom-color: var(--line);
-}
-
-.nav__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  height: clamp(3.75rem, 5vw, 4.75rem);
-}
-
-.nav__brand {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  flex: 0 0 auto;
-}
-
-.nav__mark {
-  width: 2.1rem;
-  height: 2.1rem;
-  color: var(--gold);
-  flex: 0 0 auto;
-}
-
-.nav__word strong {
-  display: block;
-  font: 500 0.76rem/1.1 var(--f-mono);
-  letter-spacing: 0.24em;
-  color: var(--text);
-}
-
-.nav__word span {
-  display: block;
-  margin-top: 0.22rem;
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
-  color: var(--dim);
+.ab-bar__inner {
+  max-width: var(--shell-max);
+  padding-inline: var(--gutter);
 }
 
 .nav__links {
@@ -392,25 +277,6 @@ a {
   background: linear-gradient(90deg, var(--gold), var(--iris));
   width: 0;
   transition: width 0.12s linear;
-}
-
-.nav__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 1.05rem;
-  border: 1px solid var(--line-gold);
-  border-radius: 999px;
-  font: 500 0.72rem/1 var(--f-mono);
-  letter-spacing: 0.12em;
-  color: var(--gold-hi);
-  transition: background 0.45s var(--ease), color 0.45s var(--ease), transform 0.45s var(--ease);
-}
-
-.nav__cta:hover {
-  background: var(--gold);
-  color: #140f06;
-  transform: translateY(-1px);
 }
 
 @media (max-width: 900px) {
@@ -536,52 +402,10 @@ a {
   margin-top: clamp(1.8rem, 3.5vw, 2.6rem);
 }
 
-.btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.9rem 1.6rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font: 500 0.78rem/1 var(--f-sans);
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  overflow: hidden;
-  transition: transform 0.5s var(--ease), border-color 0.5s var(--ease), background 0.5s var(--ease),
-    color 0.5s var(--ease);
-}
-
-.btn:hover {
-  transform: translateY(-2px);
-}
-
-.btn--primary {
-  background: linear-gradient(100deg, var(--gold-hi), var(--gold));
-  color: #150f05;
-}
-
-.btn--primary::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
-  transform: translateX(-120%);
-  transition: transform 0.85s var(--ease);
-}
-
-.btn--primary:hover::after {
-  transform: translateX(120%);
-}
-
-.btn--ghost {
-  border-color: var(--line-hi);
-  color: var(--text);
-}
-
-.btn--ghost:hover {
-  border-color: var(--line-gold);
-  background: rgba(224, 190, 133, 0.07);
+.hero__actions .ab-btn {
+  min-height: 2.7rem;
+  padding-inline: 1.35rem;
+  font-size: 0.8rem;
 }
 
 .hero__meta {
@@ -786,6 +610,7 @@ a {
   position: relative;
   z-index: 1;
   padding-block: var(--section-y);
+  scroll-margin-top: calc(var(--ab-bar-h) + 1rem);
 }
 
 /* —— 每章一个色相：编号、标题上标与背景晕染都跟着章节走 —— */
@@ -1000,6 +825,130 @@ a {
   font-size: 0.82rem;
   line-height: 1.65;
   color: var(--dim);
+}
+
+/* —— 浏览器内实时自检 —— */
+.pcheck {
+  margin-top: clamp(2.4rem, 5vw, 3.6rem);
+  padding: clamp(1.3rem, 2.4vw, 1.9rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.pcheck__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.pcheck__head h3 {
+  margin: 0.55rem 0 0.4rem;
+  font-family: var(--f-display);
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.pcheck__note {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 0.84rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.pcheck__status {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 1.2rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 2px solid var(--line-hi);
+  font: 400 0.74rem/1.6 var(--f-mono);
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+
+.pcheck__status i {
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.pcheck__status[data-state='done'] {
+  border-left-color: var(--green);
+  color: var(--text);
+}
+
+.pcheck__status[data-state='done'] i {
+  background: var(--green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent);
+}
+
+.pcheck__status[data-state='error'] {
+  border-left-color: var(--coral);
+}
+
+.pcheck__rows {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pcheck__row {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) 5em 3.4em;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.22rem 0;
+  font-size: 0.8rem;
+}
+
+.pcheck__name {
+  color: var(--text);
+}
+
+.pcheck__meter {
+  position: relative;
+  height: 2px;
+  background: var(--line);
+}
+
+.pcheck__meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--ratio, 0) * 100%);
+  background: var(--green);
+}
+
+.pcheck__row[data-pass='false'] .pcheck__meter i {
+  background: var(--coral);
+}
+
+.pcheck__value {
+  text-align: right;
+  font: 500 0.76rem/1.4 var(--f-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.pcheck__limit {
+  font: 400 0.7rem/1.4 var(--f-mono);
+  color: var(--faint);
+}
+
+@media (max-width: 620px) {
+  .pcheck__row {
+    grid-template-columns: 6em minmax(0, 1fr) 4.6em 3em;
+    gap: 0.5rem;
+  }
 }
 
 .split {
@@ -2685,18 +2634,9 @@ a {
   color: var(--gold-hi);
 }
 
-.footer__base {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+/* 页脚底行：设计系统的 .ab-foot，只补长文页需要的上间距 */
+.footer .ab-foot {
   margin-top: clamp(2rem, 5vw, 3.5rem);
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--line);
-  font: 400 0.7rem/1.7 var(--f-mono);
-  letter-spacing: 0.1em;
-  color: var(--faint);
 }
 
 /* ============================================================

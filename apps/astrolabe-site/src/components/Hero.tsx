@@ -33,19 +33,12 @@ export function Hero() {
           </p>
 
           <div className="hero__actions">
-            <a className="btn btn--primary" href="#live">
+            <a className="ab-btn ab-btn--gold" href="#live">
               立即排盘
               <span aria-hidden="true">→</span>
             </a>
-            <a className="btn btn--ghost" href="#engine">
+            <a className="ab-btn" href="#engine">
               阅读内核
-            </a>
-            <a
-              className="btn btn--ghost"
-              href="https://lichangjiang932-ship-it.github.io/astrolabe/"
-            >
-              打开工作台
-              <span aria-hidden="true">↗</span>
             </a>
           </div>
 

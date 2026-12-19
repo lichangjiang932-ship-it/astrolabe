@@ -5,24 +5,36 @@
 > 相比紫微斗数，西方占星的盘面是一张圆盘：十二星座构成外环，星体按黄经落在环上，
 > 宫位用辐射线切分，中心区域画相位连线。
 
-## 三个包
+## 四个包
 
 | 包 | 位置 | 职责 |
 | --- | --- | --- |
-| `@astrolabe/core` | `packages/astrolabe-core` | 框架无关的排盘内核：星体位置、宫位、相位、行运、中文解读文本库、内置城市库 |
+| `@astrolabe/core` | `packages/astrolabe-core` | 框架无关的排盘内核：星体位置、宫位、相位、行运、中文解读文本库、内置城市库、Swiss Ephemeris 基准自检 |
 | `@astrolabe/react` | `packages/astrolabe-react` | React 组件库：SVG 盘面、表格、解读面板、出生信息表单（含 Storybook 文档） |
-| `@astrolabe/web` | `apps/astrolabe-web` | 星盘工作台：本命、合盘、返照与推运，附日期盘、交互轮盘与中文解读 |
-| `@astrolabe/site` | `apps/astrolabe-site` | 星盘网站：天体结构图谱展示站，内嵌实时排盘与十二星座／宫位／星体／相位知识结构 |
+| `@astrolabe/design` | `packages/astrolabe-design` | 两站共用的设计系统：设计令牌 + 顶栏 / 分段控件 / 按钮 / 面板 / 状态条 / 页脚等基础构件（纯 CSS，不含 React） |
+| `@astrolabe/web` | `apps/astrolabe-web` | 星盘工作台：本命、合盘、返照与推运，附日期盘、交互轮盘、中文解读与「核对」页签 |
+| `@astrolabe/site` | `apps/astrolabe-site` | 星盘网站：天体结构图谱展示站，内嵌实时排盘、浏览器内精度自检与十二星座／宫位／星体／相位知识结构 |
 
 ```
 星盘/
 ├─ packages/
 │  ├─ astrolabe-core/      # 排盘内核（可单独发布为 npm 包）
-│  └─ astrolabe-react/     # React 组件库（可单独发布）
+│  ├─ astrolabe-react/     # React 组件库（可单独发布）
+│  └─ astrolabe-design/    # 设计系统（纯 CSS：令牌 + 基础构件）
 └─ apps/
    ├─ astrolabe-web/       # Vite 演示站
    └─ astrolabe-site/      # Vite 展示站（网站）
 ```
+
+### 一套视觉语言
+
+两站不共用 React 组件，只共用 `packages/astrolabe-design/src/styles.css`：
+
+- 颜色、线条、字体、字阶、阴影、动效都是 `--ab-*` 令牌，两个 app 自己的 `--astro-*` / `--void` / `--panel` 等变量只是这些令牌的别名；
+- 外壳构件（`.ab-bar` 顶栏、`.ab-seg` 分段控件、`.ab-btn` 按钮、`.ab-panel` 发丝线面板、`.ab-status` 状态条、`.ab-foot` 页脚、`.ab-veil` 背景幕）两站共用同一套实现；
+- 工作台「晨曦」浅色主题只需覆盖两个无法从令牌推导的字面量。
+
+所以工作台与图谱站是同一个作品的两面，而不是两套样式用链接拼起来。
 
 ## 快速开始
 
@@ -48,7 +60,7 @@ npm run build        # 构建 core → react → web → site
 
 | 章节 | 内容 |
 | --- | --- |
-| 01 精度 | 与 Swiss Ephemeris 的对照阈值、离线边界 |
+| 01 精度 | 与 Swiss Ephemeris 的对照阈值、浏览器内实时自检、离线边界 |
 | 02 活盘 | 可改出生日期／时间的实时本命盘，含盘面参数与十二宫落位 |
 | 03 十二星座 | 元素 × 模式矩阵，可按火土风水、基本固定变动筛选 |
 | 04 十二宫 | 十二宫主题与四轴（ASC / DSC / MC / IC）示意 |
@@ -86,6 +98,19 @@ npm run build
 - 跨平台比较时请核对出生记录用的是历史当地时间还是固定 UTC 偏移。例：[北京 1990 年 5 月采用夏令时](https://www.timeanddate.com/time/change/china/beijing?year=1990)，当地 12:00 对应 03:00 UTC；若记录明确写 UTC+08:00，则对应 04:00 UTC，两者上升点相差约 11.84°。
 
 对照测试固化在 `packages/astrolabe-core/test/`，改算法后会立刻报警。
+
+### 在浏览器里当场核对
+
+浏览器里没有 sweph，所以基准值在构建期用 sweph（Moshier 星历）算好，随内核一起发布：
+`packages/astrolabe-core/src/reference/samples.json`（16 个城市 × 2 个 1900–2100 年间的时刻，共 32 组），
+`packages/astrolabe-core/src/reference/verify.ts` 导出 `verifyKernel()`，用当前内核重算全部样本并返回逐项最大偏差。
+
+- 工作台「读盘与数据 → 核对」页签：逐项列出最大偏差、阈值与结果，并显示本盘的换算明细（UTC、偏移、儒略日、RAMC、黄赤交角、宫位制、交点类型、ASC / MC）。
+- 图谱站「01 精度」章节：同一套基准，滚动到该章节时用访问者设备上的内核自动重算一次，也可手动重跑。
+- `packages/astrolabe-core/test/reference.test.ts` 在测试里断言全部项目在阈值内。
+
+阈值：十星与交点 72″（0.02°），四轴、宫头与地方恒星时 36″（0.01°），真黄赤交角 1″。
+32 组基准样本上的实测最大偏差为 58.3″（月球），其余项目均 ≤ 27.2″。
 
 ## 核心用法
 
@@ -268,7 +293,7 @@ import '@astrolabe/react/styles.css';
 | 天体结构图谱 | <https://lichangjiang932-ship-it.github.io/astrolabe/atlas/> | `apps/astrolabe-site/dist/`，作为工作台的 `atlas/` 子目录一并发布 |
 | 展示站分支 | <https://5h0qizymja5lh.space.mcode.cn/#live> | `apps/astrolabe-site/dist/`（mcode 托管） |
 
-两个前端互相留有入口：工作台顶栏 Hero 的「天体结构图谱 →」与页脚链接指向 `atlas/`；展示站的 Hero「打开工作台 ↗」与页脚「星盘工作台 ↗」指向工作台地址。
+两个前端共用同一套外壳与设计系统，互相留有入口：工作台页脚的「天体结构图谱 ↗」指向 `atlas/`，图谱站顶栏的「打开工作台 ↗」指向工作台地址。
 两站均为纯静态产物，不需要服务端。
 
 ## 深色 / 浅色主题

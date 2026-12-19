@@ -1,0 +1,13 @@
+{
+  "name": "@astrolabe/design",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ASTROLABE 设计系统：设计令牌与基础构件样式（纯 CSS，工作台与图谱站共用）",
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "exports": {
+    "./styles.css": "./src/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "README.md"]
+}

@@ -29,6 +29,7 @@ export * from './astro/houses';
 export * from './astro/aspects';
 export * from './astro/dignity';
 export * from './astro/moon';
+export * from './reference/verify';
 export * from './chart/natal';
 export * from './chart/transit';
 export * from './chart/profections';

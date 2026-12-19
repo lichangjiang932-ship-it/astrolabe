@@ -1,4 +1,5 @@
 import { CITY_COUNT } from '@astrolabe/core';
+import { PrecisionCheck } from './PrecisionCheck';
 
 const STATS = [
   {
@@ -59,6 +60,8 @@ export function Precision() {
             ))}
           </div>
 
+          <PrecisionCheck />
+
           <div className="split">
             <article className="note" data-reveal style={{ '--d': '60ms' } as React.CSSProperties}>
               <h3>怎么证明它是对的</h3>
@@ -67,7 +70,7 @@ export function Precision() {
                 同一 UTC、经纬度、热带黄道、地心口径与宫制下，十星黄经偏差小于 0.02°，
                 端到端时区样本的上升、天顶与十二宫宫头偏差小于 0.01°。
                 对照测试固化在 <span className="mono">packages/astrolabe-core/test/</span>，
-                改算法会立刻报警。
+                改算法会立刻报警；上方那块自检用的是同一套基准，只是换成你的浏览器在跑。
               </p>
             </article>
 

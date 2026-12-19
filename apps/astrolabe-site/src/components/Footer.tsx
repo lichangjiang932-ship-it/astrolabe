@@ -33,9 +33,6 @@ export function Footer() {
             <h4>内核</h4>
             <ul>
               <li>
-                <a href="https://lichangjiang932-ship-it.github.io/astrolabe/">星盘工作台 ↗</a>
-              </li>
-              <li>
                 <a href="#live">实时排盘</a>
               </li>
               <li>
@@ -77,9 +74,9 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="footer__base">
-          <span>ASTROLABE · 天体结构图谱 · MIT License</span>
-          <span>热带黄道 · 地心视黄经 · Placidus 默认</span>
+        <div className="ab-foot">
+          <strong>ASTROLABE · 天体结构图谱</strong>
+          <p>MIT License · 热带黄道 · 地心视黄经 · Placidus 默认</p>
         </div>
       </div>
     </footer>

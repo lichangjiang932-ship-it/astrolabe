@@ -1,0 +1,614 @@
+/* ============================================================
+   ASTROLABE · 设计系统（工作台与天体结构图谱共用）
+
+   只有两件事：设计令牌 + 基础构件。
+   两个 app 各自的 --astro-* / --void 等变量都是这些令牌的别名，
+   所以两站是同一套视觉语言，而不是两套样式拼在一起。
+
+   约定：
+   - 底色用深空 + 发丝线面板，强调色只用桃金与三种柔彩
+   - 标题衬线、正文无衬线、编号与读数等宽
+   - 动效统一走 --ab-ease，并遵守 prefers-reduced-motion
+   ============================================================ */
+
+:root {
+  /* —— 底色与面板 —— */
+  --ab-void: #0d0918;
+  --ab-bg: #130e23;
+  --ab-lift: #191329;
+  --ab-panel: rgba(255, 255, 255, 0.035);
+  --ab-panel-hi: rgba(255, 255, 255, 0.062);
+  --ab-panel-solid: #1b152b;
+
+  /* —— 线条 —— */
+  --ab-line: rgba(216, 196, 255, 0.13);
+  --ab-line-hi: rgba(216, 196, 255, 0.24);
+  --ab-line-gold: rgba(247, 199, 164, 0.38);
+
+  /* —— 文字：暖象牙白，不用冷白 —— */
+  --ab-text: #fcf0e8;
+  --ab-muted: #c2b3d1;
+  --ab-dim: #948aad;
+  --ab-faint: #6a5f85;
+
+  /* —— 强调 —— */
+  --ab-gold: #f7c7a4;
+  --ab-gold-hi: #ffe3c4;
+  --ab-amber: #f0a154;
+  --ab-jade: #98ddd0;
+  --ab-violet: #d3b7fc;
+  --ab-magenta: #f5a5b5;
+  --ab-azure: #a9c4ff;
+  --ab-moss: #b7d897;
+
+  /* —— 四元素 —— */
+  --ab-fire: #f19d95;
+  --ab-earth: #b7d897;
+  --ab-air: #ccb5fb;
+  --ab-water: #8ccfdc;
+
+  /* —— 语义 —— */
+  --ab-ok: #a0dfbd;
+  --ab-warn: #f0c98f;
+  --ab-danger: #ffb4ad;
+
+  /* —— 字体 —— */
+  --ab-f-display: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', SimSun, Georgia,
+    'Times New Roman', serif;
+  --ab-f-sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
+  --ab-f-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Courier New', monospace;
+
+  /* —— 字阶 —— */
+  --ab-fs-display: clamp(2.4rem, 4.6vw, 4.2rem);
+  --ab-fs-h1: clamp(1.62rem, 2.2vw, 2.1rem);
+  --ab-fs-h2: clamp(1.2rem, 1.5vw, 1.42rem);
+  --ab-fs-h3: 1.02rem;
+  --ab-fs-body: 0.92rem;
+  --ab-fs-sm: 0.8rem;
+  --ab-fs-xs: 0.72rem;
+  --ab-fs-micro: 0.64rem;
+
+  /* —— 节奏 —— */
+  --ab-bar-h: 4.1rem;
+  --ab-shell: 1580px;
+  --ab-gutter: clamp(1rem, 3vw, 2.75rem);
+  --ab-r-xs: 6px;
+  --ab-r-sm: 10px;
+  --ab-r-md: 14px;
+  --ab-r-pill: 999px;
+
+  /* —— 阴影 —— */
+  --ab-shadow-1: 0 12px 30px #0b061b3d;
+  --ab-shadow-2: 0 20px 54px #0b061b55;
+  --ab-shadow-3: 0 28px 80px #0b061b70;
+
+  /* —— 动效 —— */
+  --ab-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ab-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --ab-dur-1: 160ms;
+  --ab-dur-2: 260ms;
+  --ab-dur-3: 480ms;
+
+  /* —— 背景幕色晕（深色） —— */
+  --ab-veil-a: rgba(122, 62, 186, 0.34);
+  --ab-veil-b: rgba(70, 150, 176, 0.2);
+  --ab-veil-c: rgba(214, 106, 150, 0.2);
+  --ab-veil-d: rgba(247, 199, 164, 0.14);
+  --ab-veil-mesh-1: rgba(211, 183, 252, 0.32);
+  --ab-veil-mesh-2: rgba(245, 165, 181, 0.28);
+  --ab-veil-mesh-3: rgba(152, 221, 208, 0.24);
+  --ab-veil-mesh-4: rgba(247, 199, 164, 0.24);
+  --ab-veil-mesh-5: rgba(169, 196, 255, 0.24);
+  --ab-veil-mesh-6: rgba(241, 157, 149, 0.18);
+  --ab-veil-grid: rgba(198, 214, 240, 0.05);
+
+  color-scheme: dark;
+}
+
+/* —— 浅色主题（工作台「晨曦」） —— */
+:root:has(.app--light),
+:root[data-theme='light'] {
+  --ab-void: #efe4ef;
+  --ab-bg: #f5edf4;
+  --ab-lift: #fbf5fa;
+  --ab-panel: rgba(255, 255, 255, 0.66);
+  --ab-panel-hi: rgba(255, 255, 255, 0.86);
+  --ab-panel-solid: #fffbf7;
+
+  --ab-line: rgba(71, 44, 87, 0.14);
+  --ab-line-hi: rgba(71, 44, 87, 0.26);
+  --ab-line-gold: rgba(155, 97, 73, 0.42);
+
+  --ab-text: #36243c;
+  --ab-muted: #6b556e;
+  --ab-dim: #846d8a;
+  --ab-faint: #a390a8;
+
+  --ab-gold: #86492f;
+  --ab-gold-hi: #6b3720;
+  --ab-amber: #9a5a1c;
+  --ab-jade: #246d64;
+  --ab-violet: #7445a3;
+  --ab-magenta: #a8395a;
+  --ab-azure: #3f5fa8;
+  --ab-moss: #557039;
+
+  --ab-fire: #a94e51;
+  --ab-earth: #557039;
+  --ab-air: #754ba2;
+  --ab-water: #2d7083;
+
+  --ab-ok: #366c57;
+  --ab-warn: #8a5a1b;
+  --ab-danger: #a02f42;
+
+  --ab-shadow-1: 0 10px 26px #5c376912;
+  --ab-shadow-2: 0 18px 45px #5c376916;
+  --ab-shadow-3: 0 26px 70px #5c376922;
+
+  --ab-veil-a: rgba(190, 150, 226, 0.3);
+  --ab-veil-b: rgba(140, 200, 214, 0.24);
+  --ab-veil-c: rgba(236, 170, 196, 0.24);
+  --ab-veil-d: rgba(246, 208, 176, 0.22);
+  --ab-veil-mesh-1: rgba(211, 183, 252, 0.34);
+  --ab-veil-mesh-2: rgba(245, 165, 181, 0.26);
+  --ab-veil-mesh-3: rgba(152, 221, 208, 0.24);
+  --ab-veil-mesh-4: rgba(247, 199, 164, 0.26);
+  --ab-veil-mesh-5: rgba(169, 196, 255, 0.28);
+  --ab-veil-mesh-6: rgba(241, 157, 149, 0.18);
+  --ab-veil-grid: rgba(120, 90, 140, 0.07);
+
+  color-scheme: light;
+}
+
+/* ============================================================
+   背景幕：色晕 + 发丝网格 + 颗粒
+   滚动时色温缓慢变化（宿主把 0–1 的进度写进 --scroll）
+   ============================================================ */
+
+.ab-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ab-veil__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(62rem 44rem at 76% -12rem, var(--ab-veil-a), transparent 66%),
+    radial-gradient(48rem 38rem at 4% 14rem, var(--ab-veil-b), transparent 68%),
+    radial-gradient(46rem 36rem at 94% 60rem, var(--ab-veil-c), transparent 70%),
+    radial-gradient(52rem 40rem at 40% 96rem, var(--ab-veil-d), transparent 70%);
+}
+
+.ab-veil__mesh {
+  position: absolute;
+  inset: -25%;
+  transform: translate3d(calc(var(--scroll, 0) * 7%), calc(var(--scroll, 0) * -11%), 0);
+  transition: transform 0.4s linear;
+}
+
+.ab-veil__mesh-inner {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(34rem 26rem at 20% 26%, var(--ab-veil-mesh-1), transparent 66%),
+    radial-gradient(38rem 30rem at 78% 16%, var(--ab-veil-mesh-2), transparent 66%),
+    radial-gradient(34rem 28rem at 64% 72%, var(--ab-veil-mesh-3), transparent 66%),
+    radial-gradient(40rem 28rem at 32% 86%, var(--ab-veil-mesh-4), transparent 66%),
+    radial-gradient(30rem 24rem at 96% 50%, var(--ab-veil-mesh-5), transparent 66%),
+    radial-gradient(26rem 22rem at 6% 60%, var(--ab-veil-mesh-6), transparent 66%);
+  filter: blur(42px) saturate(130%);
+  animation: ab-veil-drift 48s ease-in-out infinite alternate;
+}
+
+@keyframes ab-veil-drift {
+  from {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 1.5%, 0) scale(1.08);
+  }
+}
+
+.ab-veil__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, var(--ab-veil-grid) 1px, transparent 1px),
+    linear-gradient(180deg, var(--ab-veil-grid) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(120% 80% at 50% 0%, #000 20%, transparent 78%);
+  opacity: 0.55;
+}
+
+.ab-veil__grain {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   顶栏：整幅毛玻璃底 + 与内容同宽的内栏
+   ============================================================ */
+
+.ab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  border-bottom: 1px solid var(--ab-line);
+  background: color-mix(in srgb, var(--ab-bg) 80%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.ab-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  min-height: var(--ab-bar-h);
+  max-width: var(--ab-shell);
+  margin-inline: auto;
+  padding: 0.45rem var(--ab-gutter);
+}
+
+.ab-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex: 0 0 auto;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.15;
+}
+
+.ab-brand__mark {
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: 0 0 auto;
+  color: var(--ab-gold);
+  stroke: currentColor;
+  stroke-width: 1.1;
+}
+
+.ab-brand strong {
+  display: block;
+  font: 500 0.76rem/1.1 var(--ab-f-mono);
+  letter-spacing: 0.24em;
+  color: var(--ab-text);
+}
+
+.ab-brand small {
+  display: block;
+  margin-top: 0.22rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--ab-dim);
+}
+
+.ab-bar__center {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+}
+
+.ab-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+
+/* —— 分段控件：模式切换 —— */
+.ab-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  max-width: 100%;
+  padding: 0.2rem;
+  border: 1px solid var(--ab-line);
+  border-radius: var(--ab-r-pill);
+  background: var(--ab-panel);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ab-seg::-webkit-scrollbar {
+  display: none;
+}
+
+.ab-seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: var(--ab-r-pill);
+  background: none;
+  color: var(--ab-muted);
+  font: 400 var(--ab-fs-sm)/1 var(--ab-f-sans);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--ab-dur-1) var(--ab-ease),
+    background var(--ab-dur-1) var(--ab-ease),
+    border-color var(--ab-dur-1) var(--ab-ease);
+}
+
+.ab-seg button:hover {
+  color: var(--ab-text);
+}
+
+.ab-seg button[aria-pressed='true'] {
+  border-color: var(--ab-line-gold);
+  background: var(--ab-panel-hi);
+  color: var(--ab-gold-hi);
+}
+
+.ab-seg__mark {
+  font: 0.95rem/1 'Segoe UI Symbol', 'Apple Symbols', sans-serif;
+  color: var(--ab-gold);
+}
+
+/* —— 按钮 —— */
+.ab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.15rem;
+  padding: 0.25rem 0.85rem;
+  border: 1px solid var(--ab-line);
+  border-radius: var(--ab-r-pill);
+  background: transparent;
+  color: var(--ab-text);
+  font: 400 var(--ab-fs-xs)/1 var(--ab-f-sans);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--ab-dur-1) var(--ab-ease),
+    background var(--ab-dur-1) var(--ab-ease),
+    border-color var(--ab-dur-1) var(--ab-ease),
+    transform var(--ab-dur-1) var(--ab-ease);
+}
+
+.ab-btn svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ab-btn:hover:not(:disabled) {
+  border-color: var(--ab-line-gold);
+  transform: translateY(-1px);
+}
+
+.ab-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.ab-btn--gold {
+  border-color: var(--ab-gold);
+  background: var(--ab-gold);
+  color: #140f06;
+  font-weight: 600;
+}
+
+.ab-btn--gold:hover:not(:disabled) {
+  background: var(--ab-gold-hi);
+  border-color: var(--ab-gold-hi);
+}
+
+.ab-btn--tight {
+  border-radius: var(--ab-r-sm);
+}
+
+/* ============================================================
+   面板：发丝线 + 渐变描边（可用 --ab-panel-accent 区分栏目）
+   ============================================================ */
+
+.ab-panel {
+  --ab-panel-fill: var(--ab-panel-solid);
+  position: relative;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ab-r-md);
+  background:
+    linear-gradient(var(--ab-panel-fill), var(--ab-panel-fill)) padding-box,
+    linear-gradient(
+        150deg,
+        color-mix(in srgb, var(--ab-panel-accent, var(--ab-gold)) 62%, transparent),
+        rgba(211, 183, 252, 0.16) 46%,
+        var(--ab-line)
+      )
+      border-box;
+  box-shadow: var(--ab-shadow-2);
+}
+
+.ab-panel--glass {
+  --ab-panel-fill: var(--ab-panel);
+  box-shadow: var(--ab-shadow-1);
+}
+
+.ab-panel__head {
+  display: grid;
+  gap: 0.32rem;
+  padding: 1rem 1.1rem 0.6rem;
+}
+
+.ab-index {
+  margin: 0;
+  color: var(--ab-gold);
+  font: 500 var(--ab-fs-micro)/1.3 var(--ab-f-mono);
+  letter-spacing: 0.16em;
+}
+
+.ab-index span {
+  color: var(--ab-dim);
+  font-weight: 400;
+}
+
+.ab-title {
+  margin: 0;
+  font: 700 var(--ab-fs-h2)/1.35 var(--ab-f-display);
+  letter-spacing: 0.08em;
+  color: var(--ab-text);
+}
+
+.ab-meta {
+  margin: 0;
+  color: var(--ab-dim);
+  font: 400 var(--ab-fs-xs)/1.55 var(--ab-f-mono);
+  letter-spacing: 0.04em;
+}
+
+.ab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.14rem 0.5rem;
+  border: 1px solid var(--ab-line-gold);
+  border-radius: var(--ab-r-pill);
+  background: color-mix(in srgb, var(--ab-gold) 12%, transparent);
+  color: var(--ab-gold);
+  font: 400 var(--ab-fs-micro)/1.3 var(--ab-f-mono);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* —— 状态条：读数用等宽，标签用正文 —— */
+.ab-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1.1rem;
+  color: var(--ab-dim);
+  font: 400 var(--ab-fs-xs)/1.5 var(--ab-f-mono);
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ab-status b {
+  color: var(--ab-text);
+  font-weight: 500;
+}
+
+.ab-status a {
+  color: var(--ab-gold);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.ab-status a:hover {
+  border-bottom-color: currentColor;
+}
+
+.ab-dot {
+  display: inline-block;
+  width: 0.38rem;
+  height: 0.38rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: var(--ab-dim);
+  vertical-align: 0.04rem;
+}
+
+.ab-dot--ok {
+  background: var(--ab-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ab-ok) 22%, transparent);
+}
+
+/* —— 页脚 —— */
+.ab-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem 1.5rem;
+  padding-block: 1.1rem 1.4rem;
+  border-top: 1px solid var(--ab-line);
+  color: var(--ab-dim);
+  font: 400 var(--ab-fs-xs)/1.7 var(--ab-f-mono);
+  letter-spacing: 0.05em;
+}
+
+.ab-foot strong {
+  color: var(--ab-text);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+
+.ab-foot a {
+  color: var(--ab-gold);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.ab-foot a:hover {
+  border-bottom-color: currentColor;
+}
+
+.ab-foot p {
+  margin: 0;
+}
+
+/* ============================================================
+   响应式与动效降级
+   ============================================================ */
+
+@media (max-width: 60rem) {
+  .ab-bar__inner {
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+  }
+
+  .ab-bar__center {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .ab-seg {
+    width: 100%;
+  }
+}
+
+@media (max-width: 34rem) {
+  .ab-brand small {
+    display: none;
+  }
+
+  .ab-btn {
+    padding-inline: 0.62rem;
+  }
+
+  .ab-btn__label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-veil__mesh-inner {
+    animation: none;
+  }
+
+  .ab-veil__mesh {
+    transition: none;
+  }
+}

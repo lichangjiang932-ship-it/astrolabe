@@ -96,13 +96,13 @@ export function App() {
 
   return (
     <>
-      <div className="veil" aria-hidden="true">
-        <div className="veil__glow" />
-        <div className="veil__mesh">
-          <div className="veil__mesh-inner" />
+      <div className="ab-veil" aria-hidden="true">
+        <div className="ab-veil__glow" />
+        <div className="ab-veil__mesh">
+          <div className="ab-veil__mesh-inner" />
         </div>
-        <div className="veil__grid" />
-        <div className="veil__grain" />
+        <div className="ab-veil__grid" />
+        <div className="ab-veil__grain" />
       </div>
 
       <Nav />

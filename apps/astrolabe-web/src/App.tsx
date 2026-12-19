@@ -31,14 +31,15 @@ import {
   ProfectionsTable,
   SynastryPanel,
 } from '@astrolabe/react';
+import { AppBar } from './AppBar';
 import { BirthArchive, useBirthArchive } from './BirthArchive';
 import { ChartOverview, ChartStructure, DateOnlyOverview } from './ChartInsights';
 import { ChartSettings, DateField, ReturnSettings } from './ChartSettings';
 import { PATTERN_INFO, PatternAtlas } from './PatternAtlas';
 import { PlanetDossier } from './PlanetDossier';
 import { TraditionalProfile } from './TraditionalProfile';
+import { VerifyPanel } from './VerifyPanel';
 import { DAYLIGHT_WHEEL, OBSERVATORY_WHEEL } from './wheelThemes';
-import { WorkspaceHeader } from './WorkspaceHeader';
 import { buildShareQuery, readShareState, type SharedState } from './share';
 import { DEFAULT_SETTINGS, HOUSE_LABELS, MAX_SOLAR_RETURN_YEAR, MODES, SAMPLE_BIRTH, SAMPLE_PARTNER, calculate, todayInputValue, utcForDate, type Mode, type WorkspaceSettings } from './workspace';
 
@@ -52,6 +53,7 @@ const TABS = [
   { id: 'grid', label: '相位格' },
   { id: 'profections', label: '流年' },
   { id: 'structure', label: '结构' },
+  { id: 'verify', label: '核对' },
 ] as const;
 
 type Tab = (typeof TABS)[number]['id'];
@@ -164,7 +166,7 @@ export function App() {
     ?? (comparing && birthB.timeUnknown ? '合盘需要 B 方的确切出生时间。请填写 B 方时间后重试。' : undefined)
     ?? (partner?.error ? `B 方出生资料：${partner.error}` : undefined)
     ?? comparison?.error ?? returns?.error ?? progression?.error;
-  const tabs = TABS.filter(({ id }) => dateChart ? id === 'overview' || id === 'planets' : mode === 'natal' || id !== 'profections');
+  const tabs = TABS.filter(({ id }) => id === 'verify' || (dateChart ? id === 'overview' || id === 'planets' : mode === 'natal' || id !== 'profections'));
   const currentTab = tabs.some(({ id }) => id === tab) ? tab : 'overview';
   const returnLabel = returnKind === 'solar' ? '太阳返照' : '月亮返照';
   const chartTitle = dateChart ? '日期盘' : comparing ? '双人轮盘' : mode === 'return' ? returnLabel : mode === 'progression' ? '次级推运' : '本命轮盘';
@@ -181,30 +183,45 @@ export function App() {
   };
 
   return (
-    <div className={light ? 'app app--light' : 'app'}>
-      <div className="app__sky" aria-hidden="true" />
-      <a className="app__skip" href="#chart-result">跳到排盘结果</a>
-      <WorkspaceHeader light={light} printable={Boolean(active || synastry)} onToggleTheme={() => {
-        setLight(!light);
-        try { localStorage.setItem(THEME_KEY, light ? 'dark' : 'light'); } catch { /* Theme still changes for this page. */ }
-      }} />
-      <nav className="app__modes" aria-label="排盘模式">
-        {MODES.map((item) => (
-          <button key={item.id} type="button" className="app__mode" data-mode={item.id} aria-pressed={mode === item.id} onClick={() => {
-            if (mode === item.id) return;
-            setMode(item.id);
-            setTab('overview');
-            setSelectedPlanet(null);
-            setPatternId(undefined);
-          }}>
-            <span className="app__mode-mark" aria-hidden="true">{item.mark}</span>
-            <span><strong>{item.label}</strong><small>{item.hint}</small></span>
-          </button>
-        ))}
-      </nav>
+    <>
+      <div className="ab-veil" aria-hidden="true">
+        <div className="ab-veil__glow" />
+        <div className="ab-veil__mesh"><div className="ab-veil__mesh-inner" /></div>
+        <div className="ab-veil__grid" />
+        <div className="ab-veil__grain" />
+      </div>
+      <AppBar
+        mode={mode}
+        onMode={(next) => {
+          if (next === mode) return;
+          setMode(next);
+          setTab('overview');
+          setSelectedPlanet(null);
+          setPatternId(undefined);
+        }}
+        light={light}
+        printable={Boolean(active || synastry)}
+        onToggleTheme={() => {
+          setLight(!light);
+          try { localStorage.setItem(THEME_KEY, light ? 'dark' : 'light'); } catch { /* Theme still changes for this page. */ }
+        }}
+      />
+      <div className={light ? 'app app--light' : 'app'} id="top">
+        <a className="app__skip" href="#chart-result">跳到排盘结果</a>
+        <div className="ab-status app__status">
+          <span><i className="ab-dot ab-dot--ok" />实时排盘</span>
+          <span>模式 <b>{currentMode.label}</b></span>
+          {source ? <span>出生地 <b>{location}</b></span> : null}
+          {source ? <span>换算 <b>{source.utcDate.toISOString().slice(0, 16).replace('T', ' ')} UTC</b></span> : null}
+          {timedChart ? <span>宫位制 <b>{HOUSE_LABELS[timedChart.houseSystem]}</b> · {settings.nodeType === 'true' ? '真交点' : '平交点'}</span> : null}
+          <button type="button" onClick={() => {
+            setTab('verify');
+            document.getElementById('chart-inspector')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}>内核自检 <b>≤ 0.02°</b> · 逐点核对 →</button>
+        </div>
 
-      <main className="app__layout">
-        <aside className="app__sidebar" id="birth-data" aria-labelledby="birth-title">
+        <main className="app__layout">
+        <aside className="ab-panel app__sidebar" id="birth-data" aria-labelledby="birth-title">
           <div className="app__card-heading">
             <p className="app__kicker">01 <span> / </span> BIRTH DATA</p>
             <div className="app__title-line"><h2 id="birth-title">出生资料</h2>{birth === SAMPLE_BIRTH ? <span className="app__chip">示例</span> : null}</div>
@@ -236,7 +253,7 @@ export function App() {
         </aside>
 
         {issue ? (
-          <section className="app__unavailable" id="chart-result" tabIndex={-1} aria-labelledby="issue-title">
+          <section className="ab-panel app__unavailable" id="chart-result" tabIndex={-1} aria-labelledby="issue-title">
             <p className="app__kicker">02 <span> / </span> SKY MAP</p>
             <h2 id="issue-title">暂无法生成{currentMode.label}</h2>
             <p role="alert">{issue}</p>
@@ -246,7 +263,7 @@ export function App() {
 
         {active || synastry ? (
           <>
-            <section className="app__chart" id="chart-result" tabIndex={-1} aria-labelledby="chart-title">
+            <section className="ab-panel app__chart" id="chart-result" tabIndex={-1} aria-labelledby="chart-title">
               <div className="app__card-heading app__chart-heading">
                 <div>
                   <p className="app__kicker">02 <span> / </span> SKY MAP</p>
@@ -305,7 +322,7 @@ export function App() {
               </div>
             </section>
 
-            <section className="app__panel" id="chart-inspector" tabIndex={-1} aria-labelledby="inspector-title">
+            <section className="ab-panel app__panel" id="chart-inspector" tabIndex={-1} aria-labelledby="inspector-title">
               <div className="app__card-heading app__panel-heading">
                 <p className="app__kicker">03 <span> / </span> CHART NOTES</p>
                 <h2 id="inspector-title">{synastry ? '双盘分析' : '读盘与数据'}</h2>
@@ -313,15 +330,17 @@ export function App() {
               <nav className="app__tabs" aria-label="结果视图">
                 {synastry ? (
                   <>
-                    <button type="button" aria-pressed={synastryTab === 'synastry'} onClick={() => setSynastryTab('synastry')}>合盘互动</button>
-                    <button type="button" aria-pressed={synastryTab === 'composite'} onClick={() => setSynastryTab('composite')}>中点盘</button>
+                    <button type="button" aria-pressed={currentTab !== 'verify' && synastryTab === 'synastry'} onClick={() => { setTab('overview'); setSynastryTab('synastry'); }}>合盘互动</button>
+                    <button type="button" aria-pressed={currentTab !== 'verify' && synastryTab === 'composite'} onClick={() => { setTab('overview'); setSynastryTab('composite'); }}>中点盘</button>
+                    <button type="button" aria-pressed={currentTab === 'verify'} onClick={() => setTab('verify')}>核对</button>
                   </>
                 ) : tabs.map(({ id, label }) => <button key={id} type="button" aria-pressed={currentTab === id} onClick={() => setTab(id)}>{label}</button>)}
               </nav>
               <div className="app__panel-body">
-                {synastry && synastryTab === 'synastry' ? <SynastryPanel synastry={synastry} /> : null}
-                {synastry && synastryTab === 'composite' && composite?.value ? <CompositePanel composite={composite.value} /> : null}
-                {synastry && synastryTab === 'composite' && composite?.error ? <p className="app__notice" role="alert">中点盘未生成：{composite.error}</p> : null}
+                {currentTab === 'verify' ? <VerifyPanel chart={timedChart ?? synastry?.a} nodeType={settings.nodeType} /> : null}
+                {synastry && currentTab !== 'verify' && synastryTab === 'synastry' ? <SynastryPanel synastry={synastry} /> : null}
+                {synastry && currentTab !== 'verify' && synastryTab === 'composite' && composite?.value ? <CompositePanel composite={composite.value} /> : null}
+                {synastry && currentTab !== 'verify' && synastryTab === 'composite' && composite?.error ? <p className="app__notice" role="alert">中点盘未生成：{composite.error}</p> : null}
                 {currentTab === 'overview' && timedChart ? <ChartOverview chart={timedChart} theme={theme} patterns={patterns} traditional={traditional} onPlanet={showPlanet} onAspects={() => setTab('aspects')} onPatterns={() => setTab('patterns')} onTraditional={() => setTab('traditional')} /> : null}
                 {currentTab === 'overview' && dateChart ? <DateOnlyOverview chart={dateChart} onPlanet={showPlanet} /> : null}
                 {currentTab === 'patterns' && timedChart ? <PatternAtlas chart={timedChart} patterns={patterns} theme={theme} selection={focusedPattern} onSelect={(pattern) => {
@@ -395,10 +414,11 @@ export function App() {
           <h3>参考星体位置</h3><PlanetsTable chart={dateChart} />
         </section>
       ) : null}
-      <footer className="app__footer">
+      <footer className="ab-foot app__footer">
         <strong>ASTROLABE <span> / </span> 星盘工作室</strong>
-        <p>十星黄经 ≤ 0.02° · 四轴宫头 ≤ 0.01° · 已与 Swiss Ephemeris 逐点对照 · 计算与档案均留在此设备，解读仅供教学与文化参考 · <a className="app__footer-link" href="atlas/">天体结构图谱 ↗</a></p>
+        <p>十星黄经 ≤ 0.02° · 四轴宫头 ≤ 0.01° · 已与 Swiss Ephemeris 逐点对照（可在「核对」页签当场重算） · 计算与档案均留在此设备，解读仅供教学与文化参考 · <a href="atlas/">天体结构图谱 ↗</a></p>
       </footer>
-    </div>
+      </div>
+    </>
   );
 }
