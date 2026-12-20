@@ -100,7 +100,7 @@ export function AspectSection() {
     <section className="sec sec--alt sec--aspects" id="aspects">
       <div className="shell sec__grid">
         <div className="sec__rail">
-          <span className="sec__num">06</span>
+          <span className="sec__num">09</span>
         </div>
 
         <div className="sec__main">

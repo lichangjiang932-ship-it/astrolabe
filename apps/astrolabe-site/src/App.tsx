@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { SIGNS } from '@astrolabe/core';
+import { AncientSection } from './components/AncientSection';
 import { AspectSection } from './components/AspectSection';
 import { EngineSection } from './components/EngineSection';
+import { FactCheck } from './components/FactCheck';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { HouseGrid } from './components/HouseGrid';
 import { LiveChart } from './components/LiveChart';
 import { ModeGrid } from './components/ModeGrid';
+import { ModernSection } from './components/ModernSection';
 import { Nav } from './components/Nav';
+import { OriginSection } from './components/OriginSection';
 import { PlanetLadder } from './components/PlanetLadder';
 import { Precision } from './components/Precision';
 import { SignMatrix } from './components/SignMatrix';
@@ -112,11 +116,15 @@ export function App() {
         <Marquee />
         <Precision />
         <LiveChart />
+        <OriginSection />
+        <AncientSection />
+        <ModernSection />
         <SignMatrix />
         <HouseGrid />
         <PlanetLadder />
         <AspectSection />
         <ModeGrid />
+        <FactCheck />
         <EngineSection />
       </main>
       <Footer />

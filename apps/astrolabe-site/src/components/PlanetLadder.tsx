@@ -2,13 +2,13 @@ import { DIGNITY_TABLES, PLANETS, SIGNS } from '@astrolabe/core';
 import { PLANET_COLOR } from '../site/content';
 import { glyph } from '../site/geo';
 
-/** 05 十大星体 —— 每一颗星体对应的主题、摘要与尊贵表。 */
+/** 08 十大星体 —— 每一颗星体对应的主题、摘要与尊贵表。 */
 export function PlanetLadder() {
   return (
     <section className="sec sec--planets" id="planets">
       <div className="shell sec__grid">
         <div className="sec__rail">
-          <span className="sec__num">05</span>
+          <span className="sec__num">08</span>
         </div>
 
         <div className="sec__main">

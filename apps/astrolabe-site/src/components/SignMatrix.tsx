@@ -12,7 +12,7 @@ import {
   SIGN_SPAN,
 } from '../site/content';
 
-/** 03 十二星座 —— 十二格的矩阵：元素、模式、守护星与关键词。 */
+/** 06 十二星座 —— 十二格的矩阵：元素、模式、守护星与关键词。 */
 export function SignMatrix() {
   const [element, setElement] = useState('all');
   const [modality, setModality] = useState('all');
@@ -27,7 +27,7 @@ export function SignMatrix() {
     <section className="sec sec--signs" id="signs">
       <div className="shell sec__grid">
         <div className="sec__rail">
-          <span className="sec__num">03</span>
+          <span className="sec__num">06</span>
         </div>
 
         <div className="sec__main">

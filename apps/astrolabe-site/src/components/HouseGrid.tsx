@@ -76,7 +76,7 @@ export function HouseGrid() {
     <section className="sec sec--alt sec--houses" id="houses">
       <div className="shell sec__grid">
         <div className="sec__rail">
-          <span className="sec__num">04</span>
+          <span className="sec__num">07</span>
         </div>
 
         <div className="sec__main">

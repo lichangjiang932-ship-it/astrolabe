@@ -1,12 +1,12 @@
 import { MODE_COLOR, MODES } from '../site/content';
 
-/** 07 四种盘式 —— 本命、合盘、返照、推运。 */
+/** 10 四种盘式 —— 本命、合盘、返照、推运。 */
 export function ModeGrid() {
   return (
     <section className="sec sec--modes" id="modes">
       <div className="shell sec__grid">
         <div className="sec__rail">
-          <span className="sec__num">07</span>
+          <span className="sec__num">10</span>
         </div>
 
         <div className="sec__main">
