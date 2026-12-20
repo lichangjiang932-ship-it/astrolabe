@@ -3282,6 +3282,37 @@ a {
   color: var(--muted);
 }
 
+/* 05 章 · 开源参照卡片：借鉴 / 不跟 两段，用小标签起头 */
+.school--ref .school__name {
+  margin-top: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.school--ref .school__text {
+  margin-top: 0.7rem;
+}
+
+.school__text b {
+  display: inline-block;
+  margin-right: 0.5em;
+  padding: 0.06rem 0.42rem;
+  border: 1px solid color-mix(in srgb, var(--sec) 44%, transparent);
+  border-radius: 999px;
+  font: 500 0.6rem/1.5 var(--f-mono);
+  letter-spacing: 0.1em;
+  color: var(--sec);
+  vertical-align: 0.1em;
+}
+
+.school__text--skip {
+  color: var(--faint);
+}
+
+.school__text--skip b {
+  border-color: color-mix(in srgb, var(--faint) 55%, transparent);
+  color: var(--faint);
+}
+
 .subhead {
   margin: clamp(2.6rem, 5vw, 4rem) 0 clamp(1.3rem, 2.4vw, 1.8rem);
 }

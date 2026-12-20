@@ -269,6 +269,12 @@
   color: #8fb0e0;
 }
 
+/* 出界：赤纬绝对值超过黄赤交角 */
+.astro-badge--oob {
+  background: color-mix(in srgb, var(--ab-violet, #d3b7fc) 18%, transparent);
+  color: var(--ab-violet, #d3b7fc);
+}
+
 .astro-empty {
   color: var(--astro-muted, #9a9aa8);
   font-size: 0.86rem;
@@ -279,44 +285,114 @@
 .astro-distribution {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 1.5rem;
+  gap: 1.3rem 1.9rem;
 }
 
-.astro-distribution__group h4 {
-  margin: 0 0 0.7rem;
-  color: var(--astro-muted, #9a9aa8);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
+.astro-distribution__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+  min-width: 0;
 }
 
-.astro-distribution__row {
-  display: grid;
-  grid-template-columns: 3.5rem 1fr 1.5rem;
-  align-items: center;
+.astro-distribution__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 0.6rem;
-  margin-bottom: 0.45rem;
-  font-size: 0.82rem;
 }
 
-.astro-distribution__track {
-  height: 0.45rem;
-  background: rgba(var(--astro-overlay-rgb, 255, 255, 255), 0.07);
+.astro-distribution__head h4 {
+  margin: 0;
+  color: var(--astro-muted, #9a9aa8);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.astro-distribution__head span {
+  color: var(--astro-muted, #9a9aa8);
+  font-size: 0.68rem;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 100% 堆叠条：每段宽度按颗数占比，已滤掉 0 颗的组 */
+.astro-distribution__stack {
+  display: flex;
+  gap: 2px;
+  height: 0.5rem;
   border-radius: 999px;
   overflow: hidden;
+  background: rgba(var(--astro-overlay-rgb, 255, 255, 255), 0.06);
 }
 
-.astro-distribution__bar {
+.astro-distribution__stack span {
   display: block;
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.4s ease;
+  flex: 1 1 0;
+  min-width: 3px;
+  border-radius: 3px;
+  transition: flex-grow 0.5s var(--ab-ease, ease);
 }
 
-.astro-distribution__value {
+.astro-distribution__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.36rem;
+}
+
+.astro-distribution__list li {
+  display: grid;
+  grid-template-columns: 0.5rem minmax(0, 1fr) 1.4rem 3.3rem;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.astro-distribution__list i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.astro-distribution__label {
+  color: var(--astro-text, #e8e6e3);
+}
+
+.astro-distribution__count {
   color: var(--astro-muted, #9a9aa8);
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.astro-distribution__percent {
+  color: var(--astro-text, #e8e6e3);
+  text-align: right;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.astro-distribution__list li[data-lead='true'] .astro-distribution__label {
+  font-weight: 600;
+}
+
+.astro-distribution__list li[data-empty='true'] {
+  opacity: 0.42;
+}
+
+.astro-distribution__verdict {
+  margin: 0;
+  color: var(--astro-muted, #9a9aa8);
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+
+.astro-distribution__verdict b {
+  color: var(--astro-text, #e8e6e3);
+  font-weight: 500;
 }
 
 /* ── 解读 ────────────────────────────────────────────── */
@@ -990,73 +1066,142 @@
 
 .astro-aspectgrid {
   overflow-x: auto;
+  padding-bottom: 0.15rem;
 }
 
 .astro-aspectgrid__table {
   border-collapse: separate;
   border-spacing: 2px;
-  min-width: 32rem;
+  min-width: 31rem;
 }
 
 .astro-aspectgrid__table th {
   text-align: center;
-  font-size: 0.9rem;
-  padding: 0.2rem 0.3rem;
+  font-size: 0.86rem;
+  font-weight: 400;
+  padding: 0.16rem 0.24rem;
   border: 0;
+  white-space: nowrap;
 }
 
 .astro-aspectgrid__table thead th {
   color: var(--astro-muted, #9a9aa8);
+  padding-bottom: 0.34rem;
+}
+
+.astro-aspectgrid__corner {
+  min-width: 5.2rem;
+  text-align: right !important;
+  color: var(--astro-muted, #9a9aa8);
+  font-size: 0.68rem !important;
+  letter-spacing: 0.08em;
+  padding-right: 0.5rem !important;
 }
 
 .astro-aspectgrid__table tbody th {
-  white-space: nowrap;
   color: var(--astro-text, #e8e6e3);
   font-weight: 500;
   text-align: right;
   padding-right: 0.5rem;
 }
 
+.astro-aspectgrid__rowmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12rem;
+}
+
 .astro-aspectgrid__table tbody th em {
   font-style: normal;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  font-weight: 400;
   color: var(--astro-muted, #9a9aa8);
-  margin-left: 0.25rem;
+  margin-left: 0.22rem;
+}
+
+.astro-aspectgrid__symbol {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.astro-aspectgrid__sign {
+  font-size: 0.66rem;
+  line-height: 1;
+  opacity: 0.86;
+}
+
+.astro-aspectgrid__sign[data-element='fire'] {
+  color: var(--ab-fire, #f19d95);
+}
+
+.astro-aspectgrid__sign[data-element='earth'] {
+  color: var(--ab-earth, #b7d897);
+}
+
+.astro-aspectgrid__sign[data-element='air'] {
+  color: var(--ab-air, #ccb5fb);
+}
+
+.astro-aspectgrid__sign[data-element='water'] {
+  color: var(--ab-water, #8ccfdc);
 }
 
 .astro-aspectgrid__table td {
   text-align: center;
-  padding: 0.22rem 0.3rem;
+  padding: 0.2rem 0.24rem;
   border: 0;
   border-radius: 6px;
-  background: rgba(var(--astro-overlay-rgb, 255, 255, 255), 0.03);
   font-variant-numeric: tabular-nums;
-  min-width: 3.1rem;
+  min-width: 2.9rem;
+  height: 1.85rem;
+  line-height: 1.2;
 }
 
-.astro-aspectgrid__table td:has(.astro-aspectgrid__symbol) {
-  background: rgba(var(--astro-overlay-rgb, 255, 255, 255), 0.06);
+/* 有相位的格：以相位色淡染底，符号与容许度继承相位色 */
+.astro-aspectgrid__cell {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+  transition: background 0.16s ease;
 }
 
-.astro-aspectgrid__symbol {
+.astro-aspectgrid__cell:hover {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+/* 无相位：只留一粒极淡的点，保持三角的节奏又不用抢视线 */
+.astro-aspectgrid__blank {
+  background: transparent;
+  position: relative;
+}
+
+.astro-aspectgrid__blank::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 2px;
+  height: 2px;
+  margin: -1px 0 0 -1px;
+  border-radius: 50%;
+  background: currentColor;
+  color: var(--astro-muted, #9a9aa8);
+  opacity: 0.22;
+}
+
+/* 右上三角留白 */
+.astro-aspectgrid__void {
+  background: transparent;
+  min-width: 0;
+}
+
+.astro-aspectgrid__asym {
   font-size: 0.95rem;
-  margin-right: 0.15rem;
+  margin-right: 0.12rem;
 }
 
 .astro-aspectgrid__orb {
   color: var(--astro-muted, #9a9aa8);
-  font-size: 0.68rem;
-}
-
-.astro-aspectgrid__self,
-.astro-aspectgrid__empty {
-  color: var(--astro-muted, #9a9aa8);
-  opacity: 0.4;
-  background: transparent !important;
-}
-
-.astro-aspectgrid__corner {
-  min-width: 5.5rem;
+  font-size: 0.66rem;
+  opacity: 0.95;
 }
 
 .astro-aspectgrid__legend {
@@ -1075,6 +1220,7 @@
 
 .astro-aspectgrid__note {
   margin: 0.4rem 0 0;
+  line-height: 1.7;
 }
 
 /* ============================================================

@@ -1,46 +1,131 @@
-import { ELEMENT_NAMES, MODALITY_NAMES, type NatalChart } from '@astrolabe/core';
+import {
+  analyzeBalance,
+  type BalanceSlice,
+  type ChartBalance,
+  type Element,
+  type Modality,
+  type NatalChart,
+} from '@astrolabe/core';
 
 export interface ElementDistributionProps {
   chart: NatalChart;
+  /** 复用外部已算好的平衡分析，省略时内部现算。 */
+  balance?: ChartBalance;
 }
 
-/** 元素与模式分布条。 */
-export function ElementDistribution({ chart }: ElementDistributionProps) {
-  const { distribution } = chart;
-  const elements = [
-    { key: 'fire', label: ELEMENT_NAMES.fire, value: distribution.fire, color: '#e07a5f' },
-    { key: 'earth', label: ELEMENT_NAMES.earth, value: distribution.earth, color: '#81b29a' },
-    { key: 'air', label: ELEMENT_NAMES.air, value: distribution.air, color: '#3d405b' },
-    { key: 'water', label: ELEMENT_NAMES.water, value: distribution.water, color: '#5e8ca8' },
-  ];
-  const modalities = [
-    { key: 'cardinal', label: MODALITY_NAMES.cardinal, value: distribution.cardinal, color: '#c9ada7' },
-    { key: 'fixed', label: MODALITY_NAMES.fixed, value: distribution.fixed, color: '#9a8c98' },
-    { key: 'mutable', label: MODALITY_NAMES.mutable, value: distribution.mutable, color: '#f2cc8f' },
-  ];
+/** 元素配色取自设计系统令牌，深浅主题自动切换；未加载令牌时退回暗色值。 */
+const ELEMENT_COLORS: Record<Element, string> = {
+  fire: 'var(--ab-fire, #f19d95)',
+  earth: 'var(--ab-earth, #b7d897)',
+  air: 'var(--ab-air, #ccb5fb)',
+  water: 'var(--ab-water, #8ccfdc)',
+};
 
-  const renderGroup = (title: string, items: typeof elements) => (
-    <div className="astro-distribution__group">
-      <h4>{title}</h4>
-      {items.map((item) => (
-        <div key={item.key} className="astro-distribution__row">
-          <span className="astro-distribution__label">{item.label}</span>
-          <span className="astro-distribution__track">
+/** 基本宫（开创）/ 固定宫（守成）/ 变动宫（调适）。 */
+const MODALITY_COLORS: Record<Modality, string> = {
+  cardinal: 'var(--ab-amber, #f0a154)',
+  fixed: 'var(--ab-azure, #a9c4ff)',
+  mutable: 'var(--ab-magenta, #f5a5b5)',
+};
+
+function formatPercent(percent: number): string {
+  return Number.isInteger(percent) ? `${percent}%` : `${percent.toFixed(1)}%`;
+}
+
+function Group<T extends string>({
+  title,
+  slices,
+  colors,
+  dominant,
+  missing,
+  emptyLabel,
+}: {
+  title: string;
+  slices: BalanceSlice<T>[];
+  colors: Record<T, string>;
+  dominant: BalanceSlice<T>;
+  missing: T[];
+  emptyLabel: string;
+}) {
+  const labelOf = (id: T) => slices.find((item) => item.id === id)?.name ?? id;
+  const stackLabel = slices
+    .filter((item) => item.count > 0)
+    .map((item) => `${item.name} ${item.count} 颗，${formatPercent(item.percent)}`)
+    .join('；');
+  return (
+    <section className="astro-distribution__group" aria-label={`${title}分布`}>
+      <header className="astro-distribution__head">
+        <h4>{title}</h4>
+        <span>{slices.reduce((sum, item) => sum + item.count, 0)} 颗行星</span>
+      </header>
+      <div className="astro-distribution__stack" role="img" aria-label={stackLabel}>
+        {slices
+          .filter((item) => item.count > 0)
+          .map((item) => (
             <span
-              className="astro-distribution__bar"
-              style={{ width: `${(item.value / 10) * 100}%`, background: item.color }}
+              key={item.id}
+              style={{ flexGrow: item.count, background: colors[item.id] }}
+              title={`${item.name} · ${item.count} 颗 · ${formatPercent(item.percent)}`}
             />
-          </span>
-          <span className="astro-distribution__value">{item.value}</span>
-        </div>
-      ))}
-    </div>
+          ))}
+      </div>
+      <ul className="astro-distribution__list">
+        {slices.map((item) => (
+          <li
+            key={item.id}
+            data-lead={item.rank === 1 && item.count > 0 ? 'true' : undefined}
+            data-empty={item.count === 0 ? 'true' : undefined}
+          >
+            <i aria-hidden="true" style={{ background: colors[item.id] }} />
+            <span className="astro-distribution__label">{item.name}</span>
+            <span className="astro-distribution__count">{item.count}</span>
+            <span className="astro-distribution__percent">{formatPercent(item.percent)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="astro-distribution__verdict">
+        {dominant.count > 0 ? (
+          <>
+            居首 <b>{dominant.name}</b> {dominant.count} 颗
+          </>
+        ) : null}
+        {missing.length ? (
+          <>
+            {dominant.count > 0 ? ' · ' : ''}缺 <b>{missing.map(labelOf).join('、')}</b>
+          </>
+        ) : (
+          ` · ${emptyLabel}`
+        )}
+      </p>
+    </section>
   );
+}
 
+/**
+ * 元素与模式分布（借鉴 kerykeion 的 Elements / Qualities 面板）：
+ * 100% 堆叠条 + 颗数 / 占比 + 主导与缺失的结论句。
+ * 只计十颗行星，不含上升、天顶与交点。
+ */
+export function ElementDistribution({ chart, balance }: ElementDistributionProps) {
+  const data = balance ?? analyzeBalance(chart);
   return (
     <div className="astro-distribution">
-      {renderGroup('元素分布', elements)}
-      {renderGroup('模式分布', modalities)}
+      <Group
+        title="元素"
+        slices={data.elements}
+        colors={ELEMENT_COLORS}
+        dominant={data.dominantElement}
+        missing={data.missingElements}
+        emptyLabel="四元素齐备"
+      />
+      <Group
+        title="模式"
+        slices={data.modalities}
+        colors={MODALITY_COLORS}
+        dominant={data.dominantModality}
+        missing={data.missingModalities}
+        emptyLabel="三种模式齐备"
+      />
     </div>
   );
 }

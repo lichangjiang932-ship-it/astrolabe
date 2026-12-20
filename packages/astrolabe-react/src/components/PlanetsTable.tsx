@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { PLANETS, SIGNS, formatDegree, signOf, type DateOnlyChart, type NatalChart, type PlanetId } from '@astrolabe/core';
+import { PLANETS, SIGNS, analyzeBalance, formatDegree, signOf, type DateOnlyChart, type NatalChart, type PlanetId } from '@astrolabe/core';
 import { glyph } from '../theme';
 
 export interface PlanetsTableProps {
@@ -11,7 +11,16 @@ export interface PlanetsTableProps {
   highlightPlanet?: PlanetId | null;
 }
 
-/** 星体落位表：星座、宫位、度数与状态。 */
+/** 带符号的度数写法，用于赤纬提示：北正南负，例如 +23°26′ / −05°04′。 */
+function formatDeclination(value: number): string {
+  const sign = value < 0 ? '−' : '+';
+  const totalMinutes = Math.round(Math.abs(value) * 60);
+  const degrees = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${sign}${degrees}°${String(minutes).padStart(2, '0')}′`;
+}
+
+/** 星体落位表：星座、宫位、度数与状态（守护状态、逆行、出界）。 */
 export function PlanetsTable({
   chart,
   showTransitColumn,
@@ -21,6 +30,10 @@ export function PlanetsTable({
   const timed = 'angles' in chart && !chart.birth.input.timeUnknown ? chart : undefined;
   const nodes = timed?.points.filter(({ id }) => id === 'north-node' || id === 'south-node');
   const highlightedRef = useRef<HTMLTableRowElement | null>(null);
+  // 日期盘没有黄赤交角，也就无从判断出界；赤纬的完整列表在「结构」页签里
+  const balance = 'obliquity' in chart ? analyzeBalance(chart) : null;
+  const declinations = new Map(balance?.declinations.map((item) => [item.planet, item]) ?? []);
+  const columnCount = 4 + (timed ? 1 : 0) + (showTransitColumn ? 1 : 0);
 
   useEffect(() => {
     if (highlightPlanet && highlightedRef.current) {
@@ -48,6 +61,7 @@ export function PlanetsTable({
           const house = timed?.placements.find((placement) => placement.planet === id)?.house;
           const dignity = timed?.dignities.find((item) => item.planet === id);
           const transitLongitude = transitLongitudes?.get(id);
+          const declination = declinations.get(id);
           const highlighted = highlightPlanet === id;
           return (
             <tr
@@ -71,6 +85,14 @@ export function PlanetsTable({
               <td>
                 {dignity ? <span className="astro-badge">{dignity.name}</span> : null}
                 {retrograde ? <span className="astro-badge astro-badge--retro">逆行</span> : null}
+                {declination?.outOfBounds ? (
+                  <span
+                    className="astro-badge astro-badge--oob"
+                    title={`赤纬 ${formatDeclination(declination.declination)}，绝对值已超过黄赤交角 ${declination.obliquity.toFixed(2)}°`}
+                  >
+                    出界
+                  </span>
+                ) : null}
               </td>
             </tr>
           );
@@ -80,7 +102,7 @@ export function PlanetsTable({
         <tfoot>
           {nodes.map(({ id, name, longitude }) => (
             <tr key={id}>
-              <td colSpan={showTransitColumn ? 6 : 5}>{name} · {SIGNS[signOf(longitude)].name} {formatDegree(longitude)}</td>
+              <td colSpan={columnCount}>{name} · {SIGNS[signOf(longitude)].name} {formatDegree(longitude)}</td>
             </tr>
           ))}
         </tfoot>

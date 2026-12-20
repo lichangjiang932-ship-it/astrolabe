@@ -31,6 +31,7 @@ export * from './astro/dignity';
 export * from './astro/moon';
 export * from './reference/verify';
 export * from './chart/natal';
+export * from './chart/balance';
 export * from './chart/transit';
 export * from './chart/profections';
 export * from './chart/synastry';

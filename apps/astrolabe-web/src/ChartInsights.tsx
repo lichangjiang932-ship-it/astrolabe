@@ -4,6 +4,8 @@ import {
   MINOR_ASPECTS,
   PLANETS,
   SIGNS,
+  analyzeBalance,
+  analyzeTraditionalChart,
   formatDegree,
   formatInTimezone,
   signOf,
@@ -128,13 +130,92 @@ export function DateOnlyOverview({ chart, onPlanet }: { chart: DateOnlyChart; on
 }
 
 export function ChartStructure({ chart }: { chart: NatalChart }) {
+  const balance = analyzeBalance(chart);
+  const traditional = analyzeTraditionalChart(chart);
+  const { hemispheres } = balance;
+  const formatDecl = (value: number) => {
+    const totalMinutes = Math.round(Math.abs(value) * 60);
+    const degrees = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    return `${value < 0 ? '−' : '+'}${String(degrees).padStart(2, '0')}°${String(minutes).padStart(2, '0')}′`;
+  };
+  const hemis = [
+    { key: 'ew', leftLabel: '东 · 上升侧', rightLabel: '西 · 下降侧', left: hemispheres.east, right: hemispheres.west },
+    { key: 'ab', leftLabel: '地平线上 · 7–12 宫', rightLabel: '地平线下 · 1–6 宫', left: hemispheres.above, right: hemispheres.below },
+  ];
   return (
     <>
       <h3 className="app__section-title">元素与模式</h3>
-      <ElementDistribution chart={chart} />
-      <section className="app__insight-section">
-        <MoonPhase chart={chart} size={52} />
+      <p className="app__note app__section-intro">只计十颗行星（不含上升、天顶与交点），每颗占 10%。</p>
+      <ElementDistribution chart={chart} balance={balance} />
+
+      <section className="app__insight-section" aria-label="昼夜、月相与半球">
+        <div className="app__structure-grid">
+          {traditional ? (
+            <div className="app__structure-card" data-tone="sect">
+              <span className="app__structure-kicker">昼夜</span>
+              <strong>{traditional.sect === 'day' ? '昼盘' : '夜盘'}</strong>
+              <small>
+                太阳几何高度 {formatDecl(traditional.sunAltitude)}
+                <br />
+                古典命主星 {bodyLabel(traditional.ruler)}
+              </small>
+            </div>
+          ) : null}
+          <div className="app__structure-card" data-tone="moon">
+            <span className="app__structure-kicker">月相</span>
+            <MoonPhase chart={chart} size={44} />
+          </div>
+          <div className="app__structure-card app__structure-card--wide" data-tone="hemi">
+            <span className="app__structure-kicker">半球分布</span>
+            <div className="app__hemi">
+              {hemis.map((row) => (
+                <div key={row.key} className="app__hemi-row">
+                  <span className="app__hemi-label">{row.leftLabel}</span>
+                  <b>{row.left}</b>
+                  <span
+                    className="app__hemi-track"
+                    role="img"
+                    aria-label={`${row.leftLabel} ${row.left} 颗，${row.rightLabel} ${row.right} 颗`}
+                  >
+                    <i style={{ flexGrow: row.left }} />
+                    <i data-side="right" style={{ flexGrow: row.right }} />
+                  </span>
+                  <b>{row.right}</b>
+                  <span className="app__hemi-label app__hemi-label--right">{row.rightLabel}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
+
+      <section className="app__insight-section">
+        <h3 className="app__section-title">赤纬与出界</h3>
+        <p className="app__note app__section-intro">
+          本盘黄赤交角 {chart.obliquity.toFixed(2)}°。行星赤纬的绝对值超过它即为「出界」（out of bounds）——
+          月亮的赤纬摆幅最大（可达约 ±28.7°），其他行星连同黄纬一起换算后偶有出界。
+        </p>
+        {balance.outOfBounds.length ? (
+          <p className="app__structure-verdict" data-tone="oob">
+            {balance.outOfBounds.map((item) => `${item.name} ${formatDecl(item.declination)}`).join(' · ')}，
+            超出黄赤交角 {Math.max(...balance.outOfBounds.map((item) => Math.abs(item.declination) - item.obliquity)).toFixed(2)}°。
+          </p>
+        ) : (
+          <p className="app__structure-verdict">
+            十颗行星的赤纬都在 ±{chart.obliquity.toFixed(2)}° 以内，本盘无出界行星。
+          </p>
+        )}
+        <ul className="app__decl-list">
+          {balance.declinations.map((item) => (
+            <li key={item.planet} data-oob={item.outOfBounds ? 'true' : undefined}>
+              <span>{item.name}</span>
+              <b>{formatDecl(item.declination)}</b>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="app__insight-section">
         <h3 className="app__section-title">历算参数</h3>
         <ChartSummary chart={chart} />

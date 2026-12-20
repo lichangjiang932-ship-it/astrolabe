@@ -30,8 +30,8 @@ const PLANET_SYMBOL = new Map(PLANETS.map((p) => [p.id, p.symbol]));
 const GLYPH_FONT_SIZE = 9;
 /** 标签与符号的最小角间隔（度）。取 10：符号实测在 9° 时仍有两对压住 1~2 单位。 */
 const MIN_SEPARATION = 10;
-/** 两环标签的径向间距。 */
-const LABEL_RING_GAP = 10;
+/** 两环标签的径向间距：外环 59、内环 47（见 theme.defaultGeometry 的推算）。 */
+const LABEL_RING_GAP = 12;
 /** 标签字号。 */
 const LABEL_FONT_SIZE = 3.6;
 /** 行运星体画在星座环之外（半径 104），避开盘内拥挤的各层文字。 */

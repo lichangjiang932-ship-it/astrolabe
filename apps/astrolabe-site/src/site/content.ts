@@ -626,12 +626,62 @@ export const TECHNIQUES: TechniqueDef[] = [
   { name: '次级推运', en: 'Secondary Progression', what: '出生后的一天当作一年，把时间压缩成节拍', scale: '一生', support: true },
   { name: '行运叠加', en: 'Transits', what: '此刻的真实天象叠到本命盘上', scale: '日 · 时', support: true },
   { name: '太阳弧', en: 'Solar Arc', what: '全部星体按同一弧度前移，看何时被点燃', scale: '一生', support: false },
-  { name: '年主星', en: 'Annual Profection', what: '一年一宫，以时主星论流年', scale: '年', support: false },
+  { name: '年主星', en: 'Annual Profection', what: '一年一宫，以时主星论流年', scale: '年', support: true },
   { name: '主限', en: 'Primary Directions', what: '按地球自转的时角推进，一度约当一年', scale: '一生', support: false },
   { name: '中点 · 90° 盘', en: 'Midpoints', what: '两颗星的中点被第三颗星触发', scale: '静态', support: false },
   { name: '谐波盘', en: 'Harmonics', what: '黄经乘以 n，看 n 等分的对称', scale: '静态', support: false },
   { name: '恒星黄道（吠陀）', en: 'Sidereal', what: '减去岁差，改用恒星零度起算', scale: '静态', support: false },
   { name: '卜卦 · 择日 · 世俗', en: 'Horary · Electional · Mundane', what: '以问事、择吉或天象本身起盘', scale: '何时', support: false },
+];
+
+/* ============================================================
+   05 今盘 · 开源参照
+   ============================================================ */
+
+export interface OpenRefDef {
+  id: string;
+  name: string;
+  /** 语言 / 许可 */
+  stack: string;
+  /** 借鉴了什么 */
+  took: string;
+  /** 没照搬什么 */
+  skipped: string;
+}
+
+/**
+ * 做这个工作台时对照过的开源项目。
+ * 只记录「借鉴了哪一种做法」与「哪一条刻意不跟」，不照抄代码。
+ */
+export const OPEN_REFS: OpenRefDef[] = [
+  {
+    id: 'kerykeion',
+    name: 'kerykeion',
+    stack: 'Python · AGPL-3.0',
+    took: '元素与模式（Elements / Qualities）给百分比而不是计数；月相、昼夜性；左下三角形的相位格；星体符号的去重叠排布（collision-aware decluttering）与多套配色主题。',
+    skipped: 'AGPL 代码不直接引入——内核与组件全部自研，只对照它的口径与展示方式。',
+  },
+  {
+    id: 'iztro',
+    name: 'iztro',
+    stack: 'TypeScript · MIT',
+    took: '紫微斗数排盘。宫格里的信息分层——宫名在格内、主星辅星分层、四化以标签标出——影响了星体落位表把守护、逆行、出界做成徽章贴在同一行的做法。',
+    skipped: '只借展示手法，不做紫微排盘：4×4 宫格只作为「四种盘面排版」之一在上面示意。',
+  },
+  {
+    id: 'flatlib',
+    name: 'flatlib',
+    stack: 'Python · MIT',
+    took: '古典占星把宫位制做成可切换项、恒星黄道另带 ayanamsa；本工作台同样把 Placidus / Porphyry / 整宫 / 等宫四种宫位制摆进出生资料里随时切换。',
+    skipped: 'Alcabitius、Regiomontanus 等宫位制尚未实现，出生资料里不提供，也不冒充支持。',
+  },
+  {
+    id: 'astro-natal-chart',
+    name: '@bfhp/astro-natal-chart',
+    stack: 'TypeScript · npm',
+    took: '每颗行星按最紧密的相位着色，一眼看出哪几颗星「连着」；SVG 分层（底盘 → 黄道 → 宫线 → 相位 → 星体）与本工作台一致。',
+    skipped: '不引入其运行时；轮盘分层与符号排布自行实现，并用 32 组 Swiss Ephemeris 基准逐点核对。',
+  },
 ];
 
 /* ============================================================
@@ -807,6 +857,26 @@ export const SOURCES: SourceDef[] = [
     label: 'Swiss Ephemeris',
     note: 'Programmer’s documentation · § 6.2 House systems · ayanamsha',
     href: 'https://www.astro.com/swisseph/swisseph.htm',
+  },
+  {
+    label: 'kerykeion',
+    note: 'PyPI · Python natal chart library（Elements / Qualities、triangle aspect grid）',
+    href: 'https://pypi.org/project/kerykeion/',
+  },
+  {
+    label: 'iztro',
+    note: 'GitHub · SylarLong/iztro（紫微斗数排盘，MIT）',
+    href: 'https://github.com/SylarLong/iztro',
+  },
+  {
+    label: 'flatlib',
+    note: 'Read the Docs · Python library for traditional astrology',
+    href: 'https://flatlib.readthedocs.io/',
+  },
+  {
+    label: '@bfhp/astro-natal-chart',
+    note: 'npm · SVG natal chart component（按最紧密相位着色）',
+    href: 'https://www.npmjs.com/package/@bfhp/astro-natal-chart',
   },
   {
     label: 'British Library',

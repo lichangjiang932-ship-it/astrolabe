@@ -68,13 +68,13 @@ export function BiWheel({
   const { a, b } = synastry;
 
   // 内盘几何：把 A 的上升点作为基准；外圈留给 B 的星体。
-  // 与本命盘同一套分层：星座环 82、符号 89、标签两环 58/48、宫位数字 39、相位区 36。
+  // 与本命盘同一套分层：星座环 82、符号 89、标签两环 59/47、宫位数字 39、相位区 36。
   const geometry: WheelGeometry = {
     zodiacOuter: 100,
     zodiacInner: 82,
     signGlyphRadius: 89,
     planetRadius: 71,
-    degreeRadius: 58,
+    degreeRadius: 59,
     houseNumberRadius: 39,
     aspectClip: 36,
     ascendant: a.angles.ascendant,

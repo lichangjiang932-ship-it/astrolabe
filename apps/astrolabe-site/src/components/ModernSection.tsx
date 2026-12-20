@@ -1,4 +1,4 @@
-import { SCHOOLS, TECHNIQUES } from '../site/content';
+import { OPEN_REFS, SCHOOLS, TECHNIQUES } from '../site/content';
 
 /* ------------------------------------------------------------------ */
 /* 同一组信息的四种排版（示意，纯几何）                                 */
@@ -173,8 +173,36 @@ export function ModernSection() {
 
           <p className="lede" style={{ marginTop: '1.6rem' }} data-reveal>
             这张表是账，不是广告：没实现的技法不会假装给出度数。工作台只做能逐点核对的那几样——
-            本命、合盘、返照、推运，以及可开关的行运叠加。
+            本命、合盘、返照、推运、年主星，以及可开关的行运叠加。
           </p>
+
+          <div className="subhead" data-reveal>
+            <h3 className="subhead__title">对照过的开源项目</h3>
+            <p className="subhead__text">
+              做盘面与数据面板之前，把 GitHub 上几个成熟项目拆开看了一遍：谁把什么做对了，哪一条不适合这里。
+              代码没有照抄——借的是口径与排版。
+            </p>
+          </div>
+
+          <div className="schools schools--refs" data-reveal>
+            {OPEN_REFS.map((ref, index) => (
+              <article className="school school--ref" key={ref.id}>
+                <div className="school__top">
+                  <span className="school__idx">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="school__since">{ref.stack}</span>
+                </div>
+                <h3 className="school__name">{ref.name}</h3>
+                <p className="school__text">
+                  <b>借鉴</b>
+                  {ref.took}
+                </p>
+                <p className="school__text school__text--skip">
+                  <b>不跟</b>
+                  {ref.skipped}
+                </p>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>
