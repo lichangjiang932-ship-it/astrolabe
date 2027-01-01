@@ -34,6 +34,19 @@
 - 外壳构件（`.ab-bar` 顶栏、`.ab-seg` 分段控件、`.ab-btn` 按钮、`.ab-panel` 发丝线面板、`.ab-status` 状态条、`.ab-foot` 页脚、`.ab-veil` 背景幕）两站共用同一套实现；
 - 工作台「晨曦」浅色主题只需覆盖两个无法从令牌推导的字面量。
 
+### 舞台层与微交互
+
+设计系统只有 CSS，动效用原生指针事件驱动 CSS 变量，不引第三方动效库（借鉴 Magic UI / Motion Primitives 一类站点的通用手法，代码全部自写）：
+
+- **背景幕四层**（`.ab-veil`）：色晕 → 漂移 mesh → 网格 → 两组闪烁星点 → 暗角 → 颗粒 → 指针光晕；指针光晕读 `--ab-x / --ab-y`，星点与暗角深浅主题各一套令牌；
+- **顶栏**：`.ab-bar[data-scrolled='true']` 滚动后玻璃更实、底线变亮、下方落柔影（两站都接）；
+- **按钮**：`.ab-btn--gold` 悬停时一道斜向高光扫过；`[data-magnetic]` 让首屏与顶栏主 CTA 最多偏移 5px 跟手；
+- **面板**：`.ab-panel` 最上层背景是跟随 `--mx / --my` 的柔光（工作台 `useAmbient` 写入，颜色取该面板的 `--ab-panel-accent`）；
+- **图谱站卡片**：`.relic / .claim / .stance__item / .school` 挂 `[data-spot]`，悬停时柔光跟着光标走（`site/usePremiumMotion.ts`）；
+- **图谱站首屏**：标题「星盘」逐字入场 + 两字拼出一条连续渐变；各层按 0.1s 阶梯上浮；轮盘随光标 3D 微倾（±9° / ±7°）且外缘有一段锥形光弧旋转；`Planets / Houses / Aspects / Systems` 数字滚动计数；
+- **入场与跑马灯**：`[data-reveal]` 上浮 + 去焦（blur → none）；`.marquee` 两端淡出、悬停暂停并提亮；
+- 以上全部尊重 `prefers-reduced-motion`，触屏 / 无悬停设备跳过指针类效果。复核脚本：`.tmp/tools/premium-shots.mjs`。
+
 所以工作台与图谱站是同一个作品的两面，而不是两套样式用链接拼起来。
 
 ## 快速开始

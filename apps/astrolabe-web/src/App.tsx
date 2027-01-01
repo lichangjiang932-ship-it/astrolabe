@@ -38,6 +38,7 @@ import { ChartSettings, DateField, ReturnSettings } from './ChartSettings';
 import { PATTERN_INFO, PatternAtlas } from './PatternAtlas';
 import { PlanetDossier } from './PlanetDossier';
 import { TraditionalProfile } from './TraditionalProfile';
+import { useAmbient } from './useAmbient';
 import { VerifyPanel } from './VerifyPanel';
 import { DAYLIGHT_WHEEL, OBSERVATORY_WHEEL } from './wheelThemes';
 import { buildShareQuery, readShareState, type SharedState } from './share';
@@ -100,6 +101,7 @@ export function App() {
     try { return localStorage.getItem(THEME_KEY) === 'light'; } catch { return false; }
   });
   const archive = useBirthArchive();
+  useAmbient();
   const theme = light ? DAYLIGHT_WHEEL : OBSERVATORY_WHEEL;
 
   // 把当前盘面状态写回地址栏：复制地址（或点「分享链接」）就是把这张盘发给别人。
@@ -188,7 +190,11 @@ export function App() {
         <div className="ab-veil__glow" />
         <div className="ab-veil__mesh"><div className="ab-veil__mesh-inner" /></div>
         <div className="ab-veil__grid" />
+        <div className="ab-veil__stars" />
+        <div className="ab-veil__stars ab-veil__stars--b" />
+        <div className="ab-veil__vignette" />
         <div className="ab-veil__grain" />
+        <div className="ab-veil__pointer" />
       </div>
       <AppBar
         mode={mode}

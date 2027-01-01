@@ -13,9 +13,18 @@ export function AppBar({ mode, onMode, light, onToggleTheme, printable }: {
   printable: boolean;
 }) {
   const [copied, setCopied] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // 滚动后给顶栏加实底与柔影（设计系统 .ab-bar[data-scrolled='true']）
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const copyLink = async () => {
     const url = window.location.href;
@@ -31,7 +40,7 @@ export function AppBar({ mode, onMode, light, onToggleTheme, printable }: {
   };
 
   return (
-    <header className="ab-bar">
+    <header className="ab-bar" data-scrolled={scrolled}>
       <div className="ab-bar__inner">
         <a className="ab-brand" href="#top">
           <svg viewBox="0 0 40 40" className="ab-brand__mark" fill="none" aria-hidden="true">

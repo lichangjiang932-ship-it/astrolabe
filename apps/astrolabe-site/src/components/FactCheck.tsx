@@ -79,7 +79,7 @@ export function FactCheck() {
               const meta = VERDICT_META[claim.verdict];
               const order = CLAIMS.findIndex((item) => item.id === claim.id) + 1;
               return (
-                <article className="claim" key={claim.id} data-verdict={claim.verdict}>
+                <article className="claim" key={claim.id} data-verdict={claim.verdict} data-spot>
                   <div className="claim__side">
                     <span className="claim__idx">{String(order).padStart(2, '0')}</span>
                     <span className="vchip" data-verdict={claim.verdict}>
@@ -102,7 +102,7 @@ export function FactCheck() {
 
           <div className="stance" data-reveal>
             {STANCE.map((item) => (
-              <article className="stance__item" key={item.index}>
+              <article className="stance__item" key={item.index} data-spot>
                 <span className="stance__idx">{item.index}</span>
                 <h3 className="stance__title">{item.title}</h3>
                 <p className="stance__text">{item.text}</p>

@@ -102,6 +102,11 @@
   --ab-veil-mesh-5: rgba(169, 196, 255, 0.24);
   --ab-veil-mesh-6: rgba(241, 157, 149, 0.18);
   --ab-veil-grid: rgba(198, 214, 240, 0.05);
+  /* 舞台层：暗角 / 指针跟随光晕 / 闪烁星点（深浅主题各一套） */
+  --ab-veil-vignette: rgba(5, 2, 12, 0.62);
+  --ab-veil-pointer: rgba(211, 183, 252, 0.13);
+  --ab-veil-star: rgba(255, 238, 218, 0.9);
+  --ab-veil-star-opacity: 1;
 
   color-scheme: dark;
 }
@@ -158,6 +163,10 @@
   --ab-veil-mesh-5: rgba(169, 196, 255, 0.28);
   --ab-veil-mesh-6: rgba(241, 157, 149, 0.18);
   --ab-veil-grid: rgba(120, 90, 140, 0.07);
+  --ab-veil-vignette: rgba(120, 86, 124, 0.1);
+  --ab-veil-pointer: rgba(255, 255, 255, 0.5);
+  --ab-veil-star: rgba(120, 90, 140, 0.55);
+  --ab-veil-star-opacity: 0.28;
 
   color-scheme: light;
 }
@@ -233,6 +242,89 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* —— 舞台层：暗角把视线收向内容，指针光晕跟随光标，星点缓慢明灭 —— */
+
+.ab-veil__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(125% 92% at 50% 0%, transparent 50%, var(--ab-veil-vignette) 100%);
+}
+
+.ab-veil__pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44rem;
+  height: 44rem;
+  margin: -22rem 0 0 -22rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--ab-veil-pointer), transparent 72%);
+  opacity: 0;
+  transform: translate3d(var(--ab-x, -100rem), var(--ab-y, -100rem), 0);
+  transition: opacity 0.9s var(--ab-ease);
+  will-change: transform;
+}
+
+.ab-veil[data-pointer='on'] .ab-veil__pointer {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ab-veil__pointer {
+    display: none;
+  }
+}
+
+.ab-veil__stars {
+  position: absolute;
+  inset: 0;
+  opacity: var(--ab-veil-star-opacity);
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(circle at 7% 14%, var(--ab-veil-star) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 16% 38%, var(--ab-veil-star) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 23% 9%, var(--ab-veil-star) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 31% 26%, var(--ab-veil-star) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 42% 6%, var(--ab-veil-star) 0 1.3px, transparent 2px),
+    radial-gradient(circle at 47% 44%, var(--ab-veil-star) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 55% 18%, var(--ab-veil-star) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 63% 33%, var(--ab-veil-star) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 71% 11%, var(--ab-veil-star) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 79% 29%, var(--ab-veil-star) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 86% 7%, var(--ab-veil-star) 0 1.3px, transparent 2px),
+    radial-gradient(circle at 93% 21%, var(--ab-veil-star) 0 0.9px, transparent 1.5px);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 74%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 74%);
+  animation: ab-twinkle 7.5s ease-in-out infinite alternate;
+}
+
+.ab-veil__stars--b {
+  background-image:
+    radial-gradient(circle at 3% 27%, var(--ab-veil-star) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 11% 6%, var(--ab-veil-star) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 20% 21%, var(--ab-veil-star) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 36% 36%, var(--ab-veil-star) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 44% 16%, var(--ab-veil-star) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 52% 31%, var(--ab-veil-star) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 59% 7%, var(--ab-veil-star) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 67% 23%, var(--ab-veil-star) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 75% 39%, var(--ab-veil-star) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 83% 16%, var(--ab-veil-star) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 90% 34%, var(--ab-veil-star) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 97% 9%, var(--ab-veil-star) 0 1.1px, transparent 1.8px);
+  animation-duration: 9.5s;
+  animation-delay: -4s;
+}
+
+@keyframes ab-twinkle {
+  0% {
+    opacity: calc(var(--ab-veil-star-opacity) * 0.35);
+  }
+  100% {
+    opacity: var(--ab-veil-star-opacity);
+  }
+}
+
 /* ============================================================
    顶栏：整幅毛玻璃底 + 与内容同宽的内栏
    ============================================================ */
@@ -245,6 +337,17 @@
   background: color-mix(in srgb, var(--ab-bg) 80%, transparent);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
+  transition:
+    background 0.45s var(--ab-ease),
+    border-color 0.45s var(--ab-ease),
+    box-shadow 0.45s var(--ab-ease);
+}
+
+/* 滚动后：玻璃更实、底线变亮、下方落一层柔影 */
+.ab-bar[data-scrolled='true'] {
+  background: color-mix(in srgb, var(--ab-bg) 90%, transparent);
+  border-bottom-color: var(--ab-line-hi);
+  box-shadow: 0 16px 38px -24px rgba(4, 2, 12, 0.8);
 }
 
 .ab-bar__inner {
@@ -398,20 +501,47 @@
   transform: translateY(-1px);
 }
 
+.ab-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.ab-btn:focus-visible {
+  outline: 2px solid var(--ab-gold);
+  outline-offset: 2px;
+}
+
 .ab-btn:disabled {
   cursor: not-allowed;
   opacity: 0.45;
 }
 
 .ab-btn--gold {
+  position: relative;
+  overflow: hidden;
   border-color: var(--ab-gold);
-  background: var(--ab-gold);
+  background: linear-gradient(180deg, var(--ab-gold-hi), var(--ab-gold));
   color: #140f06;
   font-weight: 600;
 }
 
+/* 主按钮：悬停时一道斜向高光扫过（借鉴成品站 CTA 的 shimmer） */
+.ab-btn--gold::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.62), transparent);
+  transform: translateX(-160%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.ab-btn--gold:hover:not(:disabled)::after {
+  transform: translateX(320%) skewX(-20deg);
+  transition: transform 0.85s var(--ab-ease);
+}
+
 .ab-btn--gold:hover:not(:disabled) {
-  background: var(--ab-gold-hi);
+  background: linear-gradient(180deg, var(--ab-gold-hi), var(--ab-gold-hi));
   border-color: var(--ab-gold-hi);
 }
 
@@ -429,7 +559,15 @@
   min-width: 0;
   border: 1px solid transparent;
   border-radius: var(--ab-r-md);
+  /* 三层背景：最上是跟随指针的柔光（--mx / --my 由脚本写入，缺省停在顶边），
+     中间是面板底色，最下是渐变描边。 */
   background:
+    radial-gradient(
+        30rem 20rem at var(--mx, 50%) var(--my, 0%),
+        color-mix(in srgb, var(--ab-panel-accent, var(--ab-gold)) 10%, transparent),
+        transparent 70%
+      )
+      padding-box,
     linear-gradient(var(--ab-panel-fill), var(--ab-panel-fill)) padding-box,
     linear-gradient(
         150deg,
@@ -604,11 +742,28 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ab-veil__mesh-inner {
+  .ab-veil__mesh-inner,
+  .ab-veil__stars,
+  .ab-veil__pointer {
     animation: none;
   }
 
   .ab-veil__mesh {
     transition: none;
   }
+
+  .ab-btn--gold::after {
+    display: none;
+  }
+}
+
+/* —— 细节：选区与滚动条 —— */
+::selection {
+  background: color-mix(in srgb, var(--ab-gold) 34%, transparent);
+  color: var(--ab-text);
+}
+
+html {
+  scrollbar-color: color-mix(in srgb, var(--ab-gold) 32%, transparent) transparent;
+  scrollbar-width: thin;
 }

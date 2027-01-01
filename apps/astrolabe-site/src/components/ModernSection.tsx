@@ -104,7 +104,7 @@ export function ModernSection() {
 
           <div className="schools" data-reveal>
             {SCHOOLS.map((school, index) => (
-              <article className="school" key={school.id}>
+              <article className="school" key={school.id} data-spot>
                 <div className="school__top">
                   <span className="school__idx">{String(index + 1).padStart(2, '0')}</span>
                   <span className="school__since">{school.since}</span>
@@ -186,7 +186,7 @@ export function ModernSection() {
 
           <div className="schools schools--refs" data-reveal>
             {OPEN_REFS.map((ref, index) => (
-              <article className="school school--ref" key={ref.id}>
+              <article className="school school--ref" key={ref.id} data-spot>
                 <div className="school__top">
                   <span className="school__idx">{String(index + 1).padStart(2, '0')}</span>
                   <span className="school__since">{ref.stack}</span>

@@ -184,17 +184,48 @@ a {
   white-space: nowrap;
 }
 
-/* —— 入场动效 —— */
+/* —— 入场动效：上浮 + 去焦 —— */
 [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 24px, 0);
-  transition: opacity 1s var(--ease), transform 1s var(--ease);
+  filter: blur(6px);
+  transition:
+    opacity 1s var(--ease),
+    transform 1s var(--ease),
+    filter 1.1s var(--ease);
   transition-delay: var(--d, 0ms);
 }
 
 [data-reveal].is-in {
   opacity: 1;
   transform: none;
+  filter: none;
+}
+
+/* —— 卡片聚光（脚本写 --mx / --my）：悬停时柔光跟着光标走 —— */
+[data-spot] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-spot]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    19rem 15rem at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--spot-tone, var(--gold)) 17%, transparent),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+[data-spot]:hover::before {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -211,6 +242,7 @@ a {
   [data-reveal] {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
 
@@ -357,13 +389,14 @@ a {
 }
 
 .hero__title {
+  display: flex;
   font-size: clamp(4rem, 12.5vw, 11rem);
   line-height: 0.86;
   letter-spacing: 0.02em;
 }
 
-.hero__title span {
-  display: block;
+.hero__char {
+  display: inline-block;
   background: linear-gradient(
     100deg,
     #ffe3c4 0%,
@@ -373,9 +406,67 @@ a {
     #98ddd0 88%,
     #a9c4ff 100%
   );
+  /* 每个字取长渐变的一段：两个字拼起来才是完整的一条色带 */
+  background-size: 200% 100%;
+  background-position: calc(var(--i, 0) * 100%) 50%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: char-rise 1.2s var(--ease) both;
+  animation-delay: calc(0.1s + var(--i, 0) * 0.13s);
+}
+
+/* —— 首屏各层依次入场（不动 transform 的容器交给子层，避免与倾斜冲突） —— */
+.hero__eyebrow,
+.hero__latin,
+.hero__lede,
+.hero__actions,
+.hero__meta,
+.hero__wheel,
+.hero__scroll {
+  animation: hero-rise 1.05s var(--ease) both;
+}
+
+.hero__eyebrow {
+  animation-delay: 0.05s;
+}
+
+.hero__latin {
+  animation-delay: 0.36s;
+}
+
+.hero__lede {
+  animation-delay: 0.46s;
+}
+
+.hero__actions {
+  animation-delay: 0.56s;
+}
+
+.hero__meta {
+  animation-delay: 0.66s;
+}
+
+.hero__wheel {
+  animation-delay: 0.24s;
+}
+
+.hero__scroll {
+  animation-delay: 0.95s;
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.15rem, 0);
+  }
+}
+
+@keyframes char-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.2em, 0) rotate(2.5deg);
+  }
 }
 
 .hero__latin {
@@ -448,7 +539,21 @@ a {
 .hero__wheel {
   position: relative;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+}
+
+/* 轮盘舞台：随光标轻微 3D 倾斜（--tilt-x / --tilt-y 由 Hero 写入） */
+.hero__stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: min(100%, 40rem);
+  margin-inline: auto;
+  transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .hero__wheel svg {
@@ -456,6 +561,37 @@ a {
   max-width: 40rem;
   height: auto;
   overflow: visible;
+}
+
+/* 一段缓慢旋转的锥形光弧，贴着轮盘外缘游走 */
+.hero__halo {
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 228deg,
+    color-mix(in srgb, var(--gold) 78%, transparent) 280deg,
+    color-mix(in srgb, var(--aqua) 82%, transparent) 322deg,
+    transparent 358deg
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px), #000 100%);
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    #000 calc(100% - 2px),
+    #000 100%
+  );
+  opacity: 0.85;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--gold) 50%, transparent));
+  animation: halo-spin 17s linear infinite;
+}
+
+@keyframes halo-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .hero__orbit {
@@ -573,6 +709,9 @@ a {
   border-block: 1px solid var(--line);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent);
   overflow: hidden;
+  /* 两端淡出，跑马灯像是从雾里进出 */
+  mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
 }
 
 .marquee__track {
@@ -582,6 +721,19 @@ a {
   width: max-content;
   padding-block: 1.05rem;
   animation: marquee 46s linear infinite;
+}
+
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+
+/* 悬停时条目提亮，停住让读者看清 */
+.marquee__item {
+  transition: color 0.4s var(--ease);
+}
+
+.marquee:hover .marquee__item {
+  color: var(--text);
 }
 
 .marquee__item {

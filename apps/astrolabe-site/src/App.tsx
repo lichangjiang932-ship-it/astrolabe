@@ -17,6 +17,7 @@ import { Precision } from './components/Precision';
 import { SignMatrix } from './components/SignMatrix';
 import { SIGN_LATIN } from './site/content';
 import { glyph } from './site/geo';
+import { usePremiumMotion } from './site/usePremiumMotion';
 import { useReveal } from './site/useReveal';
 
 /** 十二星座跑马灯。 */
@@ -97,6 +98,7 @@ function useScrollField() {
 export function App() {
   useReveal();
   useScrollField();
+  usePremiumMotion();
 
   return (
     <>
@@ -106,7 +108,11 @@ export function App() {
           <div className="ab-veil__mesh-inner" />
         </div>
         <div className="ab-veil__grid" />
+        <div className="ab-veil__stars" />
+        <div className="ab-veil__stars ab-veil__stars--b" />
+        <div className="ab-veil__vignette" />
         <div className="ab-veil__grain" />
+        <div className="ab-veil__pointer" />
       </div>
 
       <Nav />

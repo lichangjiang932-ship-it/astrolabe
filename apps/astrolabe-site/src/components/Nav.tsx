@@ -8,12 +8,14 @@ import { NAV } from '../site/content';
 export function Nav() {
   const [progress, setProgress] = useState(0);
   const [active, setActive] = useState('');
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
       setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+      setScrolled(window.scrollY > 24);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -40,7 +42,7 @@ export function Nav() {
   }, []);
 
   return (
-    <header className="ab-bar">
+    <header className="ab-bar" data-scrolled={scrolled}>
       <div className="ab-bar__inner">
         <a className="ab-brand" href="#top" aria-label="回到顶部">
           <svg className="ab-brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -71,7 +73,11 @@ export function Nav() {
         </div>
 
         <div className="ab-bar__actions">
-          <a className="ab-btn ab-btn--gold" href="https://lichangjiang932-ship-it.github.io/astrolabe/">
+          <a
+            className="ab-btn ab-btn--gold"
+            href="https://lichangjiang932-ship-it.github.io/astrolabe/"
+            data-magnetic
+          >
             打开工作台
             <span aria-hidden="true">↗</span>
           </a>

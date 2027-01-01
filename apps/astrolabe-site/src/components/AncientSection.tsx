@@ -431,6 +431,7 @@ export function AncientSection() {
                   key={relic.id}
                   data-flip={index % 2 === 1 ? 'true' : 'false'}
                   data-reveal
+                  data-spot
                   style={{ '--d': `${Math.min(index, 4) * 70}ms` } as React.CSSProperties}
                 >
                   <div className="relic__art">
