@@ -15,17 +15,17 @@ export interface ElementDistributionProps {
 
 /** 元素配色取自设计系统令牌，深浅主题自动切换；未加载令牌时退回暗色值。 */
 const ELEMENT_COLORS: Record<Element, string> = {
-  fire: 'var(--ab-fire, #f19d95)',
-  earth: 'var(--ab-earth, #b7d897)',
-  air: 'var(--ab-air, #ccb5fb)',
-  water: 'var(--ab-water, #8ccfdc)',
+  fire: 'var(--ab-fire, #c18d79)',
+  earth: 'var(--ab-earth, #a6a081)',
+  air: 'var(--ab-air, #aaa4b2)',
+  water: 'var(--ab-water, #809ba8)',
 };
 
 /** 基本宫（开创）/ 固定宫（守成）/ 变动宫（调适）。 */
 const MODALITY_COLORS: Record<Modality, string> = {
-  cardinal: 'var(--ab-amber, #f0a154)',
+  cardinal: 'var(--ab-amber, #c09564)',
   fixed: 'var(--ab-azure, #a9c4ff)',
-  mutable: 'var(--ab-magenta, #f5a5b5)',
+  mutable: 'var(--ab-magenta, #bf9591)',
 };
 
 function formatPercent(percent: number): string {

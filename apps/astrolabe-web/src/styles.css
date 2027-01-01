@@ -11,7 +11,7 @@
   --astro-input-bg: var(--ab-lift);
   --astro-overlay-rgb: 245, 221, 255;
   --astro-danger: var(--ab-danger);
-  --astro-ink: #271725;
+  --astro-ink: #17130c;
   --astro-aqua: var(--ab-jade);
   --astro-iris: var(--ab-violet);
   --astro-rose: var(--ab-magenta);
@@ -252,7 +252,7 @@ a { color: inherit; }
 .app__layer-controls { display: flex; flex-wrap: wrap; gap: 0.34rem; }
 .app__chart-focus { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.65rem; margin-top: 0.55rem; padding: 0.38rem 0.62rem; border: 1px solid color-mix(in srgb, var(--astro-iris) 46%, var(--astro-border)); border-radius: 0.48rem; color: var(--astro-iris); background: color-mix(in srgb, var(--astro-iris) 12%, var(--astro-panel-wheel)); font-size: 0.79rem; }
 .app__wheel { margin-top: 0.08rem; }
-.app__wheel .astrolabe__svg { width: min(100%, clamp(28rem, calc(100svh - 330px), 40rem)); filter: drop-shadow(0 16px 30px #08021039); }
+.app__wheel .astrolabe__svg { width: min(100%, clamp(28rem, calc(100svh - 330px), 40rem)); filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.34)); }
 .app__wheel .astrolabe__svg:not(.astrolabe__svg--pannable) { touch-action: pan-y; }
 .app__wheel .astrolabe__zoom { max-width: 100%; flex-wrap: wrap; justify-content: center; border-color: var(--astro-border); background: color-mix(in srgb, var(--astro-panel) 83%, var(--astro-iris)); }
 .app__wheel .astrolabe__zoom button { min-width: 1.9rem; min-height: 1.9rem; }

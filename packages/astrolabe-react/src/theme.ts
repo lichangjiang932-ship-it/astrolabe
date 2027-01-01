@@ -32,67 +32,79 @@ export interface AstrolabeTheme {
   backdrop: string;
 }
 
-/** 元素配色：火（暖红）/ 土（苔绿）/ 风（灰蓝）/ 水（靛蓝）。 */
+/**
+ * 元素配色：低饱和矿物色。
+ * 火（陶土红）/ 土（鼠尾草绿）/ 风（灰紫蓝）/ 水（灰青）。
+ * 只用于星座环带、图例和元素条，不铺到大面积界面上。
+ */
 export const ELEMENT_COLORS: Record<string, string> = {
-  fire: '#e2705f',
-  earth: '#7fa65a',
-  air: '#8fa3c4',
-  water: '#5f92b8',
+  fire: '#c18d79',
+  earth: '#a6a081',
+  air: '#aaa4b2',
+  water: '#809ba8',
 };
 
+/**
+ * 夜观星图：曜石暖墨盘面 + 古铜主强调。
+ * 相位色收为四族：合相黄铜、刑冲陶土、拱六合灰青、次要石墨；
+ * 再配合实线 / 虚线 / 点线区分，不单靠颜色传达吉凶。
+ */
 export const defaultTheme: AstrolabeTheme = {
-  background: '#12131a',
-  ring: '#4b4f63',
-  text: '#e8e6e3',
-  muted: '#9a9aa8',
-  houseLine: '#3a3e50',
-  tick: '#5a5e73',
-  transit: '#f0a04b',
-  natal: '#f4f1ea',
+  background: '#15120e',
+  rim: '#1d1913',
+  ring: '#5a5042',
+  text: '#ede5d6',
+  muted: '#b8b0a1',
+  houseLine: '#3a3329',
+  tick: '#756a59',
+  transit: '#c9a66b',
+  natal: '#e8dfcc',
   font: '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif',
-  transitOpacity: 0.55,
+  transitOpacity: 0.82,
   aspectColors: {
-    conjunction: '#b8443c',
-    sextile: '#2e8b62',
-    square: '#c0392b',
-    trine: '#2f6fb5',
-    opposition: '#7b4fa8',
-    semisextile: '#9aa0a6',
-    semisquare: '#b07d4a',
-    quincunx: '#8d7b5a',
+    conjunction: '#c9a66b',
+    sextile: '#8ea5b4',
+    square: '#b88272',
+    trine: '#8ea5b4',
+    opposition: '#b88272',
+    semisextile: '#948a7c',
+    semisquare: '#a28d6c',
+    quincunx: '#948a7c',
   },
   elementColors: ELEMENT_COLORS,
-  backdrop: 'rgba(255,255,255,0.04)',
+  backdrop: 'rgba(201,166,107,0.05)',
 };
 
-/** 浅色主题（适合打印与白天阅读）。 */
+/** 羊皮纸手稿：适合打印与白天阅读的暖色浅主题。 */
 export const lightTheme: AstrolabeTheme = {
   ...defaultTheme,
-  background: '#faf7f1',
-  ring: '#b9b3a6',
-  text: '#2b2823',
-  muted: '#7d7669',
-  houseLine: '#d5cfc2',
-  tick: '#a39c8d',
-  transit: '#c2681a',
-  natal: '#241f1a',
+  background: '#faf6ed',
+  rim: '#efe6d6',
+  ring: '#b7aa93',
+  text: '#2a2823',
+  muted: '#716b5e',
+  houseLine: '#d8cdb9',
+  tick: '#a89b85',
+  transit: '#8a6637',
+  natal: '#2b2823',
+  transitOpacity: 0.86,
   aspectColors: {
-    conjunction: '#a8322b',
-    sextile: '#1f7a52',
-    square: '#b0342a',
-    trine: '#205f9e',
-    opposition: '#6b3f93',
-    semisextile: '#8d8577',
-    semisquare: '#96662f',
-    quincunx: '#6e6349',
+    conjunction: '#8a6637',
+    sextile: '#4f7183',
+    square: '#9c5143',
+    trine: '#4f7183',
+    opposition: '#8a5d58',
+    semisextile: '#7e776a',
+    semisquare: '#8f6f3f',
+    quincunx: '#6f6a5e',
   },
   elementColors: {
-    fire: '#c85a44',
-    earth: '#5f8a3c',
-    air: '#5f7296',
-    water: '#3d7099',
+    fire: '#9a5547',
+    earth: '#65734a',
+    air: '#5c687a',
+    water: '#496b79',
   },
-  backdrop: 'rgba(0,0,0,0.05)',
+  backdrop: 'rgba(90,70,40,0.05)',
 };
 
 /** 盘面几何参数（viewBox 坐标，半径 100）。 */

@@ -14,19 +14,19 @@ function AxisMap() {
     <svg viewBox="0 0 640 300" role="img" aria-label="四轴示意图">
       <defs>
         <radialGradient id="axis-core" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#1b1433" />
-          <stop offset="1" stopColor="#0a0812" />
+          <stop offset="0" stopColor="#1d1913" />
+          <stop offset="1" stopColor="#0a0907" />
         </radialGradient>
       </defs>
 
-      <circle cx="320" cy="140" r="96" fill="url(#axis-core)" stroke="rgba(212,201,255,0.16)" />
-      <circle cx="320" cy="140" r="96" fill="none" stroke="rgba(224,190,133,0.18)" strokeDasharray="2 5" />
-      <circle cx="320" cy="140" r="72" fill="none" stroke="rgba(212,201,255,0.1)" />
+      <circle cx="320" cy="140" r="96" fill="url(#axis-core)" stroke="rgba(224,211,186,0.16)" />
+      <circle cx="320" cy="140" r="96" fill="none" stroke="rgba(201,166,107,0.22)" strokeDasharray="2 5" />
+      <circle cx="320" cy="140" r="72" fill="none" stroke="rgba(224,211,186,0.1)" />
 
-      <line x1="224" y1="140" x2="416" y2="140" stroke="rgba(224,190,133,0.42)" strokeWidth="1" />
-      <line x1="320" y1="44" x2="320" y2="236" stroke="rgba(224,190,133,0.42)" strokeWidth="1" />
+      <line x1="224" y1="140" x2="416" y2="140" stroke="rgba(201,166,107,0.46)" strokeWidth="1" />
+      <line x1="320" y1="44" x2="320" y2="236" stroke="rgba(201,166,107,0.46)" strokeWidth="1" />
 
-      <g stroke="rgba(212,201,255,0.08)">
+      <g stroke="rgba(224,211,186,0.08)">
         <path d="M224 140 320 44 416 140 320 236Z" fill="none" />
       </g>
 
@@ -36,7 +36,7 @@ function AxisMap() {
             x={axis.x}
             y={axis.y}
             fontSize="13"
-            fill="#e0be85"
+            fill="#d9bb85"
             textAnchor={axis.anchor}
             dominantBaseline="middle"
             style={{ fontFamily: 'ui-monospace, monospace', letterSpacing: '0.12em' }}
@@ -47,7 +47,7 @@ function AxisMap() {
             x={axis.x}
             y={axis.y + 17}
             fontSize="12.5"
-            fill="#f2eefa"
+            fill="#ede5d6"
             textAnchor={axis.anchor}
             dominantBaseline="middle"
             style={{ fontFamily: 'var(--f-display)' }}
@@ -58,7 +58,7 @@ function AxisMap() {
             x={axis.x}
             y={axis.y + 32}
             fontSize="10.5"
-            fill="#6d6488"
+            fill="#948a7c"
             textAnchor={axis.anchor}
             dominantBaseline="middle"
           >

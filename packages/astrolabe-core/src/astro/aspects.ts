@@ -80,3 +80,22 @@ export function aspectColor(aspectId: string): string {
     [...ASPECTS, ...MINOR_ASPECTS].find((def) => def.id === aspectId)?.color ?? '#999999'
   );
 }
+
+/** 某相位在给定设置下的有效容许度（度）。 */
+export function aspectOrbLimit(aspectId: string, orbs?: Record<string, number>): number {
+  const custom = orbs?.[aspectId];
+  if (custom !== undefined) return custom;
+  return [...ASPECTS, ...MINOR_ASPECTS].find((def) => def.id === aspectId)?.orb ?? 0;
+}
+
+/**
+ * 归一化容许度占用：orb / 有效容许度，0 为精确，1 为刚好压线。
+ * 用来比较不同相位之间的「松紧」，避免把容许度更宽的相位误排在前面。
+ */
+export function normalizedOrb(
+  aspect: Pick<Aspect, 'aspect' | 'orb'>,
+  orbs?: Record<string, number>,
+): number {
+  const limit = aspectOrbLimit(aspect.aspect, orbs);
+  return limit > 0 ? Math.min(1, Math.max(0, aspect.orb / limit)) : 1;
+}

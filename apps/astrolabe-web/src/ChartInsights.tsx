@@ -1,14 +1,20 @@
+import { useState } from 'react';
 import {
   ASPECTS,
   HOUSES,
   MINOR_ASPECTS,
   PLANETS,
+  SOLAR_CONDITION_HINTS,
+  SOLAR_CONDITION_LABELS,
   SIGNS,
   analyzeBalance,
+  analyzeSolarConditions,
   analyzeTraditionalChart,
   formatDegree,
   formatInTimezone,
+  normalizedOrb,
   signOf,
+  type BalanceScope,
   type DateOnlyChart,
   type AspectPattern,
   type NatalChart,
@@ -20,6 +26,11 @@ import { PATTERN_INFO } from './PatternAtlas';
 
 const ASPECT_MARKS = new Map([...ASPECTS, ...MINOR_ASPECTS].map(({ id, symbol }) => [id, symbol]));
 const LUMINARIES = ['sun', 'moon'] as const;
+const SOLAR_SHORT = {
+  cazimi: '表达容易被看见，也容易被太阳的意志托举。',
+  combust: '表达常被太阳的意志盖过，需要先确认自己的声音。',
+  'under-beams': '力量仍在显形途中，需要时间与舞台。',
+} as const;
 
 function SignTile({ label, longitude, detail, tone, onClick }: {
   label: string;
@@ -44,18 +55,100 @@ function SignTile({ label, longitude, detail, tone, onClick }: {
   ) : <div data-tone={tone} className="app__sign-tile">{content}</div>;
 }
 
-export function ChartOverview({ chart, theme, patterns, traditional, onPlanet, onAspects, onPatterns, onTraditional }: {
+function RulerCard({ chart, traditional, orbs, onPlanet }: {
+  chart: NatalChart;
+  traditional: TraditionalChartAnalysis | null;
+  orbs?: Record<string, number>;
+  onPlanet: (planet: PlanetId) => void;
+}) {
+  const [mode, setMode] = useState<'traditional' | 'modern'>('traditional');
+  const activeMode = mode === 'traditional' && traditional ? 'traditional' : 'modern';
+  const rulerId = activeMode === 'traditional' ? traditional?.ruler : chart.chartRuler?.planet;
+  if (!rulerId) return null;
+
+  const position = chart.planets.find((planet) => planet.id === rulerId);
+  const placement = chart.placements.find((item) => item.planet === rulerId);
+  const definition = PLANETS.find((planet) => planet.id === rulerId);
+  if (!position || !placement || !definition) return null;
+
+  const sign = SIGNS[signOf(position.longitude)];
+  const house = HOUSES[placement.house - 1];
+  const dignity = chart.dignities.find((item) => item.planet === rulerId);
+  const outOfBounds = analyzeBalance(chart).outOfBounds.some((item) => item.planet === rulerId);
+  const solar = analyzeSolarConditions(chart).find((item) => item.planet === rulerId);
+  const tightest = chart.aspects
+    .filter((aspect) => aspect.from === rulerId || aspect.to === rulerId)
+    .map((aspect) => ({ ...aspect, tightness: normalizedOrb(aspect, orbs) }))
+    .sort((a, b) => a.tightness - b.tightness || Number(b.applying) - Number(a.applying) || a.orb - b.orb)[0];
+
+  const why = [
+    dignity ? `它在本盘${dignity.name}，${dignity.meaning}。` : `它在${sign.name}不落庙旺陷落，状态中性，表现更依赖宫位与相位。`,
+    `落${house.name}，日常议题会集中到「${house.topic}」。`,
+    solar?.condition ? `与太阳相距 ${solar.separation.toFixed(2)}°，处于「${SOLAR_CONDITION_LABELS[solar.condition]}」：${SOLAR_SHORT[solar.condition]}` : null,
+    tightest
+      ? `最紧的联系是${tightest.name}${bodyLabel(String(tightest.from === rulerId ? tightest.to : tightest.from))}（${tightest.orb.toFixed(2)}°，占当前容许度 ${Math.round(tightest.tightness * 100)}%）。`
+      : '当前容许度下没有连接到其他星体的相位，主题会更集中地由落宫表达。',
+  ].filter(Boolean).join('');
+
+  return (
+    <section className="app__ruler-card" aria-labelledby="ruler-card-title">
+      <div className="app__ruler-head">
+        <div>
+          <p className="app__expert-kicker">CHART RULER</p>
+          <h3 id="ruler-card-title">命主星</h3>
+        </div>
+        <div className="app__ruler-switch" role="group" aria-label="命主星体系">
+          <button type="button" aria-pressed={activeMode === 'traditional'} disabled={!traditional} onClick={() => setMode('traditional')}>古典</button>
+          <button type="button" aria-pressed={activeMode === 'modern'} disabled={!chart.chartRuler} onClick={() => setMode('modern')}>现代</button>
+        </div>
+      </div>
+      <button type="button" className="app__ruler-main" onClick={() => onPlanet(rulerId)} aria-label={`查看${definition.name}的星体档案`}>
+        <span className="app__ruler-glyph" aria-hidden="true">{`${definition.symbol}\uFE0E`}</span>
+        <span className="app__ruler-name">
+          <strong>{definition.name}</strong>
+          <small>{definition.keyword} · 第 {placement.house} 宫</small>
+        </span>
+        <span className="app__ruler-sign">
+          <b>{sign.name}</b>
+          <small>{formatDegree(position.longitude)} <span aria-hidden="true">↗</span></small>
+        </span>
+      </button>
+      <div className="app__ruler-badges">
+        {dignity ? <span className="astro-badge">{dignity.name}</span> : <span className="astro-badge astro-badge--quiet">无庙旺陷落</span>}
+        {position.retrograde ? <span className="astro-badge astro-badge--retro">逆行</span> : null}
+        {outOfBounds ? <span className="astro-badge astro-badge--oob">出界</span> : null}
+        {solar?.condition ? (
+          <span className={`astro-badge astro-badge--solar astro-badge--${solar.condition}`} title={SOLAR_CONDITION_HINTS[solar.condition]}>
+            {SOLAR_CONDITION_LABELS[solar.condition]} · 距日 {solar.separation.toFixed(2)}°
+          </span>
+        ) : null}
+      </div>
+      <p className="app__ruler-basis">
+        {activeMode === 'traditional'
+          ? `古典体系取上升${SIGNS[signOf(chart.angles.ascendant)].name}的传统守护星；它像一条线索的起点，先看落点与状态，再看它和谁相连。`
+          : '现代体系按上升星座的现代守护星取用（天蝎取冥王、水瓶取天王、双鱼取海王），更侧重心理动机与自我认同的主题。'}
+      </p>
+      <p className="app__ruler-why"><span>所以呢</span>{why}</p>
+    </section>
+  );
+}
+
+export function ChartOverview({ chart, theme, patterns, traditional, orbs, onPlanet, onAspects, onPatterns, onTraditional }: {
   chart: NatalChart;
   theme: AstrolabeTheme;
   patterns: readonly AspectPattern[];
   traditional: TraditionalChartAnalysis | null;
+  orbs?: Record<string, number>;
   onPlanet: (planet: PlanetId) => void;
   onAspects: () => void;
   onPatterns: () => void;
   onTraditional: () => void;
 }) {
-  // Core aspects are ordered by descending orb, tightest at the end.
-  const closest = chart.aspects.slice(-3).reverse();
+  // 按「orb ÷ 当前容许度」归一排序，避免容许度更宽的相位仅因度数大就被误判为更松。
+  const closest = chart.aspects
+    .map((aspect) => ({ ...aspect, tightness: normalizedOrb(aspect, orbs) }))
+    .sort((a, b) => a.tightness - b.tightness || Number(b.applying) - Number(a.applying) || a.orb - b.orb)
+    .slice(0, 3);
   return (
     <>
       <h3 className="app__section-title">日 · 月 · 升</h3>
@@ -68,6 +161,7 @@ export function ChartOverview({ chart, theme, patterns, traditional, onPlanet, o
         })}
         <SignTile tone="rising" label="上升" longitude={chart.angles.ascendant} detail="外在表达" />
       </div>
+      <RulerCard chart={chart} traditional={traditional} orbs={orbs} onPlanet={onPlanet} />
       <div className="app__quick-read" role="group" aria-label="进阶读盘">
         <button type="button" onClick={onPatterns}>
           <span>相位格局 <b aria-hidden="true">↗</b></span>
@@ -85,13 +179,14 @@ export function ChartOverview({ chart, theme, patterns, traditional, onPlanet, o
           <h3 id="closest-aspects-title" className="app__section-title">最紧密相位</h3>
           <button className="app__text-action" type="button" onClick={onAspects}>全部 {chart.aspects.length} 项 <span aria-hidden="true">↗</span></button>
         </div>
+        <p className="app__note app__aspect-sort-note">按「实际偏差 ÷ 当前容许度」归一排序；同样的 1°，对不同相位松紧不同。</p>
         {closest.length ? (
           <ul className="app__aspect-list">
             {closest.map((aspect) => (
-              <li key={`${aspect.from}-${aspect.to}`}>
+              <li key={`${aspect.from}-${aspect.to}-${aspect.aspect}`}>
                 <span className="app__aspect-mark" aria-hidden="true" style={{ color: theme.aspectColors[aspect.aspect] }}>{ASPECT_MARKS.get(aspect.aspect)}</span>
-                <span>{bodyLabel(aspect.from)} · {bodyLabel(aspect.to)}<small>{aspect.name}</small></span>
-                <span className="app__sign-degree">{aspect.orb.toFixed(2)}°</span>
+                <span>{bodyLabel(aspect.from)} · {bodyLabel(aspect.to)}<small>{aspect.name} · {aspect.applying ? '入相' : '分离'}</small></span>
+                <span className="app__aspect-metric"><b>{aspect.orb.toFixed(2)}°</b><small>占容许度 {Math.round(aspect.tightness * 100)}%</small></span>
               </li>
             ))}
           </ul>
@@ -130,7 +225,8 @@ export function DateOnlyOverview({ chart, onPlanet }: { chart: DateOnlyChart; on
 }
 
 export function ChartStructure({ chart }: { chart: NatalChart }) {
-  const balance = analyzeBalance(chart);
+  const [scope, setScope] = useState<BalanceScope>('ten');
+  const balance = analyzeBalance(chart, scope);
   const traditional = analyzeTraditionalChart(chart);
   const { hemispheres } = balance;
   const formatDecl = (value: number) => {
@@ -145,8 +241,18 @@ export function ChartStructure({ chart }: { chart: NatalChart }) {
   ];
   return (
     <>
-      <h3 className="app__section-title">元素与模式</h3>
-      <p className="app__note app__section-intro">只计十颗行星（不含上升、天顶与交点），每颗占 10%。</p>
+      <div className="app__insight-heading">
+        <h3 className="app__section-title">元素与模式</h3>
+        <div className="app__scope-switch" role="group" aria-label="统计口径">
+          <button type="button" aria-pressed={scope === 'seven'} onClick={() => setScope('seven')}>七曜</button>
+          <button type="button" aria-pressed={scope === 'ten'} onClick={() => setScope('ten')}>十星</button>
+        </div>
+      </div>
+      <p className="app__note app__section-intro">
+        {scope === 'seven'
+          ? '只计日、月、水、金、火、木、土七曜（不含三王星、上升、天顶与交点），每颗约占 14.3%，对应古典占星的常用口径。'
+          : '只计十颗行星（含三王星，不含上升、天顶与交点），每颗占 10%。外行星会把元素计数放大，可切到「七曜」对照传统口径。'}
+      </p>
       <ElementDistribution chart={chart} balance={balance} />
 
       <section className="app__insight-section" aria-label="昼夜、月相与半球">
@@ -203,7 +309,7 @@ export function ChartStructure({ chart }: { chart: NatalChart }) {
           </p>
         ) : (
           <p className="app__structure-verdict">
-            十颗行星的赤纬都在 ±{chart.obliquity.toFixed(2)}° 以内，本盘无出界行星。
+            {scope === 'seven' ? '七曜' : '十颗行星'}的赤纬都在 ±{chart.obliquity.toFixed(2)}° 以内，本盘无出界行星。
           </p>
         )}
         <ul className="app__decl-list">

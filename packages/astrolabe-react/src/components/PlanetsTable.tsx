@@ -1,5 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { PLANETS, SIGNS, analyzeBalance, formatDegree, signOf, type DateOnlyChart, type NatalChart, type PlanetId } from '@astrolabe/core';
+import {
+  PLANETS,
+  SIGNS,
+  SOLAR_CONDITION_HINTS,
+  SOLAR_CONDITION_LABELS,
+  analyzeBalance,
+  analyzeSolarConditions,
+  formatDegree,
+  signOf,
+  type DateOnlyChart,
+  type NatalChart,
+  type PlanetId,
+} from '@astrolabe/core';
 import { glyph } from '../theme';
 
 export interface PlanetsTableProps {
@@ -33,6 +45,8 @@ export function PlanetsTable({
   // 日期盘没有黄赤交角，也就无从判断出界；赤纬的完整列表在「结构」页签里
   const balance = 'obliquity' in chart ? analyzeBalance(chart) : null;
   const declinations = new Map(balance?.declinations.map((item) => [item.planet, item]) ?? []);
+  // 日期盘没有精确时刻，太阳位置本身只是参考，不据此判定焦伤等传统状态。
+  const solarConditions = new Map((timed ? analyzeSolarConditions(timed) : []).map((item) => [item.planet, item]));
   const columnCount = 4 + (timed ? 1 : 0) + (showTransitColumn ? 1 : 0);
 
   useEffect(() => {
@@ -62,6 +76,7 @@ export function PlanetsTable({
           const dignity = timed?.dignities.find((item) => item.planet === id);
           const transitLongitude = transitLongitudes?.get(id);
           const declination = declinations.get(id);
+          const solar = solarConditions.get(id);
           const highlighted = highlightPlanet === id;
           return (
             <tr
@@ -91,6 +106,14 @@ export function PlanetsTable({
                     title={`赤纬 ${formatDeclination(declination.declination)}，绝对值已超过黄赤交角 ${declination.obliquity.toFixed(2)}°`}
                   >
                     出界
+                  </span>
+                ) : null}
+                {solar?.condition ? (
+                  <span
+                    className={`astro-badge astro-badge--solar astro-badge--${solar.condition}`}
+                    title={`与太阳相距 ${solar.separation.toFixed(2)}°。${SOLAR_CONDITION_HINTS[solar.condition]}`}
+                  >
+                    {SOLAR_CONDITION_LABELS[solar.condition]}
                   </span>
                 ) : null}
               </td>

@@ -81,12 +81,12 @@ export function ZodiacRing({ geometry, theme, showDegreeLabels = true }: ZodiacR
           key={`wedge-${sign.id}`}
           d={sectorPath(index * 30, index * 30 + 30, zodiacInner, zodiacOuter, geometry.ascendant)}
           fill={theme.elementColors[sign.element]}
-          fillOpacity={theme.rim ? 0.29 : 0.16}
+          fillOpacity={theme.rim ? 0.17 : 0.12}
         />
       ))}
 
       {theme.rim ? SIGNS.map((sign, index) => (
-        <path key={`inlay-${sign.id}`} d={sectorPath(index * 30 + .55, (index + 1) * 30 - .55, zodiacInner + .65, zodiacInner + 1.9, geometry.ascendant)} fill={theme.elementColors[sign.element]} opacity=".84" />
+        <path key={`inlay-${sign.id}`} d={sectorPath(index * 30 + .55, (index + 1) * 30 - .55, zodiacInner + .65, zodiacInner + 1.9, geometry.ascendant)} fill={theme.elementColors[sign.element]} opacity=".78" /> 
       )) : null}
       <circle cx={0} cy={0} r={zodiacInner} fill="none" stroke={theme.ring} strokeWidth={0.7} />
 

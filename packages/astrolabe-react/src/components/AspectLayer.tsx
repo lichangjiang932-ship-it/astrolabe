@@ -30,6 +30,28 @@ const SYMBOL_FONT_SIZE = 4.2;
 const SYMBOL_AT = 0.35;
 
 /**
+ * 线型编码：除了颜色，再用实线 / 虚线 / 点线区分相位族。
+ * 合相与刑相为实线；对分相长划；拱相短划；六合与次要相位点线。
+ * 这样在色觉差异或打印为灰度时，仍能读出相位类型。
+ */
+function aspectDash(aspect: string): string | undefined {
+  switch (aspect) {
+    case 'opposition':
+      return '2.8 1.2';
+    case 'trine':
+      return '1.5 1';
+    case 'sextile':
+      return '0.75 1.05';
+    case 'semisextile':
+    case 'semisquare':
+    case 'quincunx':
+      return '0.45 1.15';
+    default:
+      return undefined;
+  }
+}
+
+/**
  * 中心区域的相位连线，线上标注相位符号。
  *
  * 连线画在相位圆（aspectClip）上，而不是星体符号所在的半径：
@@ -80,8 +102,8 @@ export function AspectLayer({
           y2={b.y}
           stroke={color}
           strokeWidth={focused ? 1.25 : Math.max(0.35, 0.85 - aspect.orb * 0.07)}
-          strokeOpacity={focused ? 1 : transit ? 0.45 : 0.72}
-          strokeDasharray={transit ? '2 1.5' : undefined}
+          strokeOpacity={focused ? 1 : transit ? 0.45 : 0.7}
+          strokeDasharray={transit ? '2 1.5' : aspectDash(aspect.aspect)}
         />
         {showSymbol ? (
           <>

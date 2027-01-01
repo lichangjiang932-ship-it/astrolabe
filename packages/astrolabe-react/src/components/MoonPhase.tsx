@@ -31,8 +31,8 @@ export function MoonPhase({ chart, size = 44, className }: MoonPhaseProps) {
   return (
     <figure className={className ? `astro-moonphase ${className}` : 'astro-moonphase'}>
       <svg width={size} height={size} viewBox="-12 -12 24 24" role="img" aria-label={`月相 ${phase.name}`}>
-        <circle cx={0} cy={0} r={r} fill="#f3efe6" stroke="#6c6558" strokeWidth={0.4} />
-        <path d={shadow} fill="#1b1d27" />
+        <circle cx={0} cy={0} r={r} fill="#f0e6d2" stroke="#756a59" strokeWidth={0.4} />
+        <path d={shadow} fill="#17140f" />
       </svg>
       <figcaption>
         <strong>{phase.name}</strong>

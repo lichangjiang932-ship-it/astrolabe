@@ -113,14 +113,14 @@ export function SkyWheel({
     >
       <defs>
         <radialGradient id={`core-${uid}`} cx="50%" cy="44%" r="62%">
-          <stop offset="0" stopColor="#1b1433" />
-          <stop offset="0.62" stopColor="#100c1d" />
-          <stop offset="1" stopColor="#080610" />
+          <stop offset="0" stopColor="#1d1913" />
+          <stop offset="0.62" stopColor="#13110d" />
+          <stop offset="1" stopColor="#0a0907" />
         </radialGradient>
         <radialGradient id={`halo-${uid}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0.78" stopColor="#8a6ad0" stopOpacity="0" />
-          <stop offset="0.93" stopColor="#8a6ad0" stopOpacity="0.16" />
-          <stop offset="1" stopColor="#8a6ad0" stopOpacity="0" />
+          <stop offset="0.78" stopColor="#c9a66b" stopOpacity="0" />
+          <stop offset="0.93" stopColor="#c9a66b" stopOpacity="0.14" />
+          <stop offset="1" stopColor="#c9a66b" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -140,9 +140,9 @@ export function SkyWheel({
               <path
                 d={annulusSector(WHEEL.zodiacOuter, WHEEL.zodiacInner, a0, a1)}
                 fill={color}
-                fillOpacity={0.15}
+                fillOpacity={0.11}
                 stroke={color}
-                strokeOpacity={0.26}
+                strokeOpacity={0.28}
                 strokeWidth={0.35}
               />
               <text
@@ -151,7 +151,7 @@ export function SkyWheel({
                 className="w-sign"
                 fontSize={7.4}
                 fill={color}
-                fillOpacity={0.95}
+                fillOpacity={0.9}
                 textAnchor="middle"
                 dominantBaseline="central"
               >
@@ -163,7 +163,7 @@ export function SkyWheel({
       </g>
 
       {/* 度数刻度 */}
-      <g stroke="rgba(212,201,255,0.24)" strokeWidth={0.3}>
+      <g stroke="rgba(224,211,186,0.24)" strokeWidth={0.3}>
         {Array.from({ length: 360 }, (_, d) => {
           const outer = d % 10 === 0 ? 96.2 : 98.1;
           const a = screenAngle(d, asc);
@@ -173,8 +173,8 @@ export function SkyWheel({
         })}
       </g>
 
-      <circle r={WHEEL.zodiacOuter} fill="none" stroke="rgba(212,201,255,0.3)" strokeWidth={0.5} />
-      <circle r={WHEEL.zodiacInner} fill="none" stroke="rgba(212,201,255,0.22)" strokeWidth={0.5} />
+      <circle r={WHEEL.zodiacOuter} fill="none" stroke="rgba(224,211,186,0.3)" strokeWidth={0.5} />
+      <circle r={WHEEL.zodiacInner} fill="none" stroke="rgba(224,211,186,0.22)" strokeWidth={0.5} />
 
       {/* 宫位辐射线 */}
       <g>
@@ -190,7 +190,7 @@ export function SkyWheel({
               y1={inner.y}
               x2={outer.x}
               y2={outer.y}
-              stroke={axis ? 'rgba(224,190,133,0.4)' : 'rgba(212,201,255,0.16)'}
+              stroke={axis ? 'rgba(201,166,107,0.42)' : 'rgba(224,211,186,0.15)'}
               strokeWidth={axis ? 0.62 : 0.4}
             />
           );
@@ -207,9 +207,9 @@ export function SkyWheel({
               y1={from.y}
               x2={to.x}
               y2={to.y}
-              stroke={ASPECT_COLOR[aspect.aspect] ?? '#8d87a8'}
+              stroke={ASPECT_COLOR[aspect.aspect] ?? '#948a7c'}
               strokeWidth={0.42}
-              strokeOpacity={0.6}
+              strokeOpacity={0.68}
               strokeLinecap="round"
             />
           ))}
@@ -220,8 +220,8 @@ export function SkyWheel({
               y={y}
               className="w-sym"
               fontSize={4.6}
-              fill={ASPECT_COLOR[aspect.aspect] ?? '#8d87a8'}
-              fillOpacity={0.9}
+              fill={ASPECT_COLOR[aspect.aspect] ?? '#948a7c'}
+              fillOpacity={0.85}
               textAnchor="middle"
               dominantBaseline="central"
             >
@@ -245,7 +245,7 @@ export function SkyWheel({
                 y={p.y}
                 className="w-num"
                 fontSize={3.9}
-                fill="rgba(242,238,250,0.72)"
+                fill="rgba(237,229,214,0.72)"
                 textAnchor="middle"
                 dominantBaseline="central"
               >
@@ -256,7 +256,7 @@ export function SkyWheel({
                 y={p.y + 5.2}
                 className="w-num"
                 fontSize={3.2}
-                fill="rgba(224,190,133,0.5)"
+                fill="rgba(201,166,107,0.62)"
                 textAnchor="middle"
                 dominantBaseline="central"
               >
@@ -293,7 +293,7 @@ export function SkyWheel({
                   y1={glyphPos.y}
                   x2={truePos.x}
                   y2={truePos.y}
-                  stroke="rgba(242,238,250,0.3)"
+                  stroke="rgba(237,229,214,0.3)"
                   strokeWidth={0.3}
                   strokeDasharray="1.4 1.4"
                 />
@@ -303,8 +303,8 @@ export function SkyWheel({
                 y={glyphPos.y}
                 className="w-planet"
                 fontSize={6.6}
-                fill={isSelected ? '#f7e6c4' : '#f2eefa'}
-                fillOpacity={isSelected ? 1 : 0.88}
+                fill={isSelected ? '#f6e4bc' : '#ede5d6'}
+                fillOpacity={isSelected ? 1 : 0.9}
                 textAnchor="middle"
                 dominantBaseline="central"
               >
@@ -315,7 +315,7 @@ export function SkyWheel({
                 y={labelPos.y}
                 className="w-num"
                 fontSize={3.5}
-                fill="rgba(242,238,250,0.55)"
+                fill="rgba(237,229,214,0.55)"
                 textAnchor="middle"
                 dominantBaseline="central"
               >
@@ -338,7 +338,7 @@ export function SkyWheel({
                 y={p.y}
                 className="w-planet"
                 fontSize={6}
-                fill="rgba(182,157,248,0.9)"
+                fill="rgba(201,166,107,0.92)"
                 textAnchor="middle"
                 dominantBaseline="central"
               >
@@ -361,7 +361,7 @@ export function SkyWheel({
                 y1={tick.y}
                 x2={polar(a, WHEEL.zodiacInner).x}
                 y2={polar(a, WHEEL.zodiacInner).y}
-                stroke="rgba(224,190,133,0.3)"
+                stroke="rgba(201,166,107,0.36)"
                 strokeWidth={0.35}
               />
               <text
@@ -369,7 +369,7 @@ export function SkyWheel({
                 y={p.y}
                 className="w-axis"
                 fontSize={5}
-                fill="#e0be85"
+                fill="#d9bb85"
                 textAnchor="middle"
                 dominantBaseline="central"
               >

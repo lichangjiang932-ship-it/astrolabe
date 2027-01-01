@@ -122,7 +122,7 @@ function ShipanArt() {
 
       {/* 天盘：可旋转 */}
       <circle cx="100" cy="100" r="56" strokeWidth="0.6" opacity="0.35" strokeDasharray="2 4" />
-      <circle cx="100" cy="100" r="50" strokeWidth="1.3" fill="rgba(10,8,18,0.55)" />
+      <circle cx="100" cy="100" r="50" strokeWidth="1.3" fill="rgba(13,11,8,0.58)" />
       <circle cx="100" cy="100" r="44.5" strokeWidth="0.5" opacity="0.5" fill="none" />
 
       {Array.from({ length: 12 }, (_, i) => {

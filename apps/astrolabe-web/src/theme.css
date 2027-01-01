@@ -1,0 +1,906 @@
+/* ============================================================
+   ASTROLABE · 夜观星图（Nocturne Brass）
+   在工作台原有布局之上做的一次「减法」改版：
+   - 只保留一个强调色：古铜金；所有栏目不再各自发光
+   - 卡片统一为发丝线 + 实底 + 极弱内高光，去掉彩色渐变底
+   - 标题改用中等字重的宋体，读数用等宽数字，提升编辑感
+   - 色相只留给盘面、图例与语义提示
+   ============================================================ */
+
+@media screen {
+  :root {
+    --astro-overlay-rgb: 236, 228, 212;
+    --astro-ink: var(--ab-on-gold);
+    --astro-accent-faint: color-mix(in srgb, var(--ab-gold) 9%, transparent);
+    --astro-accent-border: color-mix(in srgb, var(--ab-gold) 36%, transparent);
+    --astro-shadow: var(--ab-shadow-1);
+  }
+
+  :root:has(.app--light) {
+    --astro-overlay-rgb: 66, 55, 38;
+    --astro-ink: var(--ab-on-gold);
+  }
+
+  body {
+    font-variant-numeric: proportional-nums;
+    letter-spacing: 0.006em;
+  }
+
+  .app {
+    gap: 1.05rem;
+    padding: 1.1rem var(--ab-gutter) 1.8rem;
+  }
+
+  .app__layout {
+    gap: 1.1rem;
+  }
+
+  /* —— 面板：统一细线、统一留白、统一强调色 —— */
+  .app__sidebar,
+  .app__chart,
+  .app__panel,
+  .app__unavailable {
+    --ab-panel-accent: var(--ab-gold);
+  }
+
+  .app__sidebar {
+    padding: 1.18rem 1.14rem 1.05rem;
+    gap: 0.95rem;
+  }
+
+  .app__chart {
+    padding: 1.08rem clamp(0.72rem, 1.6vw, 1.36rem) 0.9rem;
+  }
+
+  .app__panel-heading {
+    padding: 1.06rem 1.14rem 0.72rem;
+  }
+
+  .app__panel-body {
+    padding: 1rem 1.14rem 1.25rem;
+  }
+
+  .app__card-heading h2,
+  .app__unavailable h2 {
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    line-height: 1.3;
+  }
+
+  .app__kicker,
+  .app__sidebar .app__kicker,
+  .app__chart .app__kicker,
+  .app__panel .app__kicker {
+    color: var(--ab-gold);
+    letter-spacing: 0.2em;
+    font-weight: 500;
+  }
+
+  .app__kicker span {
+    color: var(--ab-faint);
+  }
+
+  .app__note {
+    line-height: 1.68;
+    letter-spacing: 0.01em;
+  }
+
+  /* 去掉轮盘背后的紫色光团与彩色投影 */
+  .app__chart::before {
+    display: none;
+  }
+
+  .app__wheel .astrolabe__svg {
+    filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.42));
+  }
+
+  :root:has(.app--light) .app__wheel .astrolabe__svg {
+    filter: drop-shadow(0 18px 28px rgba(82, 64, 38, 0.16));
+  }
+
+  .app__wheel .astrolabe__zoom {
+    border-color: var(--ab-line);
+    background: color-mix(in srgb, var(--ab-panel-solid) 88%, transparent);
+    box-shadow: var(--ab-shadow-1);
+  }
+
+  .app__chart-basis,
+  .app__chart-footer {
+    letter-spacing: 0.015em;
+  }
+
+  .app__chart-basis {
+    color: var(--ab-dim);
+  }
+
+  /* 按钮与控件：古铜金只出现在选中、主操作与焦点 */
+  .app__toggle,
+  .app__action {
+    border-color: var(--ab-line-hi);
+    color: var(--ab-text);
+    transition:
+      border-color var(--ab-dur-1) var(--ab-ease),
+      background var(--ab-dur-1) var(--ab-ease),
+      color var(--ab-dur-1) var(--ab-ease);
+  }
+
+  .app__toggle:hover,
+  .app__action:hover:not(:disabled) {
+    border-color: var(--ab-gold);
+    transform: none;
+  }
+
+  .app__toggle[aria-pressed='true'] {
+    border-color: var(--ab-line-gold);
+    background: color-mix(in srgb, var(--ab-gold) 11%, transparent);
+    color: var(--ab-gold-hi);
+  }
+
+  .app__action {
+    background: var(--ab-gold);
+    border-color: var(--ab-gold);
+    color: var(--ab-on-gold);
+  }
+
+  .app__action:hover:not(:disabled) {
+    background: var(--ab-gold-hi);
+    border-color: var(--ab-gold-hi);
+  }
+
+  .app__chip,
+  .app__count {
+    border-color: var(--ab-line-gold);
+    background: color-mix(in srgb, var(--ab-gold) 8%, transparent);
+    color: var(--ab-gold);
+    letter-spacing: 0.1em;
+  }
+
+  .app__clock-basis {
+    border-left-color: var(--ab-gold);
+    background: color-mix(in srgb, var(--ab-gold) 5%, transparent);
+    color: var(--ab-muted);
+  }
+
+  .app__clock-basis strong {
+    color: var(--ab-gold-hi);
+  }
+
+  .app .astro-field select,
+  .app .astro-field input:not([type='checkbox']),
+  .app .astro-calendar__trigger,
+  .app__archive-item,
+  .app__archive-remove {
+    border-color: var(--ab-line);
+    background: color-mix(in srgb, var(--ab-void) 42%, var(--ab-lift));
+    border-radius: var(--ab-r-xs);
+    transition: border-color var(--ab-dur-1) var(--ab-ease), background var(--ab-dur-1) var(--ab-ease);
+  }
+
+  .app .astro-field select:hover,
+  .app .astro-field input:not([type='checkbox']):hover,
+  .app .astro-calendar__trigger:hover {
+    border-color: var(--ab-line-hi);
+  }
+
+  .app .astro-field select:focus-visible,
+  .app .astro-field input:not([type='checkbox']):focus-visible,
+  .app .astro-calendar__trigger:focus-visible {
+    border-color: var(--ab-gold);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ab-gold) 16%, transparent);
+  }
+
+  .app__sidebar-tools,
+  .app__fold + .app__fold,
+  .app__form-label--spaced,
+  .app__mode-inputs {
+    border-color: var(--ab-line);
+  }
+
+  .app__fold > summary:hover {
+    color: var(--ab-gold-hi);
+  }
+
+  /* 标签栏：从彩色药丸改为编辑式下划线导航 */
+  .app__tabs {
+    gap: 0.05rem;
+    margin: 0;
+    padding: 0 0.86rem;
+    border: 0;
+    border-bottom: 1px solid var(--ab-line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .app__tabs button {
+    position: relative;
+    min-height: 2.55rem;
+    padding: 0.2rem 0.58rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ab-dim);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+  }
+
+  .app__tabs button:hover {
+    color: var(--ab-text);
+    background: transparent;
+  }
+
+  .app__tabs button[aria-pressed='true'] {
+    border: 0;
+    background: transparent;
+    color: var(--ab-gold-hi);
+    font-weight: 500;
+  }
+
+  .app__tabs button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.5rem 0;
+    height: 1.5px;
+    border-radius: 2px;
+    background: var(--ab-gold);
+  }
+
+  /* 日月升三张卡：统一深色仪器卡片，仅在左边线保留极克制的身份色 */
+  .app__sign-list {
+    gap: 0.5rem;
+  }
+
+  .app__sign-tile {
+    padding: 0.62rem 0.7rem;
+    border: 1px solid var(--ab-line);
+    border-left: 2px solid color-mix(in srgb, var(--tile-color) 72%, var(--ab-line));
+    border-radius: var(--ab-r-sm);
+    background: color-mix(in srgb, var(--ab-void) 22%, var(--ab-panel-solid));
+    transition: border-color var(--ab-dur-1) var(--ab-ease), background var(--ab-dur-1) var(--ab-ease);
+  }
+
+  .app__sign-tile[data-tone='sun'] {
+    --tile-color: var(--ab-gold);
+  }
+
+  .app__sign-tile[data-tone='moon'] {
+    --tile-color: var(--ab-violet);
+  }
+
+  .app__sign-tile[data-tone='rising'] {
+    --tile-color: var(--ab-jade);
+  }
+
+  .app__sign-tile--action:hover {
+    border-color: var(--ab-line-gold);
+    border-left-color: var(--ab-gold);
+    background: color-mix(in srgb, var(--ab-gold) 4%, var(--ab-panel-solid));
+  }
+
+  .app__sign-mark,
+  .app__aspect-mark {
+    border-color: var(--ab-line);
+    background: transparent;
+    font-family: 'Segoe UI Symbol', 'Apple Symbols', sans-serif;
+    font-weight: 400;
+  }
+
+  .app__sign-mark {
+    color: var(--ab-text);
+  }
+
+  .app__sign-copy strong {
+    font-weight: 500;
+    font-size: 1.16rem;
+    letter-spacing: 0.1em;
+  }
+
+  .app__sign-copy > span,
+  .app__sign-copy small,
+  .app__sign-degree {
+    color: var(--ab-dim);
+  }
+
+  .app__sign-degree {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  /* 快速解读：两张安静的便笺，不再一粉一青 */
+  .app__quick-read {
+    gap: 0.5rem;
+  }
+
+  .app__quick-read button,
+  .app__quick-read button:nth-child(2) {
+    --quick-ink: var(--ab-gold);
+    min-height: 5.1rem;
+    padding: 0.62rem 0.7rem;
+    border: 1px solid var(--ab-line);
+    border-radius: var(--ab-r-sm);
+    background: color-mix(in srgb, var(--ab-void) 18%, var(--ab-panel-solid));
+    transition: border-color var(--ab-dur-1) var(--ab-ease), background var(--ab-dur-1) var(--ab-ease);
+  }
+
+  .app__quick-read button:hover {
+    border-color: var(--ab-line-gold);
+    background: color-mix(in srgb, var(--ab-gold) 5%, var(--ab-panel-solid));
+  }
+
+  .app__quick-read span {
+    color: var(--ab-gold);
+    font: 500 0.65rem/1.4 var(--ab-f-mono);
+    letter-spacing: 0.14em;
+  }
+
+  .app__quick-read strong {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.02rem;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+  }
+
+  .app__quick-read small {
+    color: var(--ab-dim);
+    line-height: 1.55;
+  }
+
+  .app__insight-section {
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-color: var(--ab-line);
+  }
+
+  .app__section-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.02rem;
+    letter-spacing: 0.08em;
+  }
+
+  .app__text-action {
+    color: var(--ab-gold);
+    letter-spacing: 0.03em;
+    text-underline-offset: 0.2em;
+  }
+
+  .app__text-action:hover {
+    color: var(--ab-gold-hi);
+    text-decoration: none;
+  }
+
+  /* 结构卡、格局、古典、星体档案：统一成中性仪器卡 */
+  .app__structure-card,
+  .app__structure-card--wide {
+    --card-ink: var(--ab-gold);
+    padding: 0.68rem 0.74rem;
+    border: 1px solid var(--ab-line);
+    border-radius: var(--ab-r-sm);
+    background: color-mix(in srgb, var(--ab-void) 18%, var(--ab-panel-solid));
+  }
+
+  .app__structure-card[data-tone='moon'] {
+    --card-ink: var(--ab-violet);
+  }
+
+  .app__structure-card--wide {
+    --card-ink: var(--ab-jade);
+  }
+
+  .app__structure-kicker {
+    color: var(--card-ink);
+    letter-spacing: 0.16em;
+  }
+
+  .app__structure-card strong {
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .app__structure-card small,
+  .app__structure-verdict {
+    color: var(--ab-dim);
+  }
+
+  .app__decl-list li {
+    border-color: var(--ab-line);
+    background: transparent;
+    border-radius: var(--ab-r-xs);
+  }
+
+  .app__decl-list li[data-oob='true'] {
+    border-color: var(--ab-line-gold);
+    background: color-mix(in srgb, var(--ab-gold) 7%, transparent);
+  }
+
+  .app__decl-list li[data-oob='true'] b,
+  .app__decl-list li[data-oob='true'] span::after,
+  .app__structure-verdict[data-tone='oob'] {
+    color: var(--ab-gold);
+  }
+
+  .app__pattern,
+  .app__lot,
+  .app__expert-empty {
+    padding: 0.76rem 0.8rem;
+    border: 1px solid var(--ab-line);
+    border-radius: var(--ab-r-sm);
+    background: color-mix(in srgb, var(--ab-void) 18%, var(--ab-panel-solid));
+  }
+
+  .app__pattern--active {
+    border-color: var(--ab-line-gold);
+    background: color-mix(in srgb, var(--ab-gold) 5%, var(--ab-panel-solid));
+  }
+
+  .app__expert {
+    --expert-ink: var(--ab-gold);
+  }
+
+  .app__traditional {
+    --expert-ink: var(--ab-gold);
+  }
+
+  .app__expert-kicker {
+    letter-spacing: 0.16em;
+  }
+
+  .app__expert-intro h3,
+  .app__verify-head h3 {
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .app__pattern-top h4,
+  .app__sect h4,
+  .app__ruler h4,
+  .app__lot h4,
+  .app__expert-empty h4 {
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+
+  .app__sect {
+    border-color: var(--ab-line);
+    border-radius: var(--ab-r-sm);
+  }
+
+  .app__sect--day {
+    --sect-ink: var(--ab-gold);
+    background: color-mix(in srgb, var(--ab-gold) 6%, transparent);
+  }
+
+  .app__sect--night {
+    --sect-ink: var(--ab-violet);
+    background: color-mix(in srgb, var(--ab-violet) 7%, transparent);
+  }
+
+  .app__ruler-chain li {
+    border-color: var(--ab-line);
+    border-radius: var(--ab-r-xs);
+    background: transparent;
+  }
+
+  .app__lot--fortune {
+    --expert-ink: var(--ab-gold);
+  }
+
+  .app__lot--spirit {
+    --expert-ink: var(--ab-violet);
+  }
+
+  .app__lot code {
+    background: color-mix(in srgb, var(--ab-void) 35%, var(--ab-lift));
+    border: 1px solid var(--ab-line);
+  }
+
+  .app__planet-dossier {
+    --expert-ink: var(--ab-gold);
+    border: 1px solid var(--ab-line);
+    border-left: 2px solid var(--ab-line-gold);
+    border-radius: var(--ab-r-sm);
+    background: color-mix(in srgb, var(--ab-void) 18%, var(--ab-panel-solid));
+  }
+
+  .app__dossier-mark,
+  .app__dossier-cues {
+    color: var(--ab-gold);
+  }
+
+  .app__dossier-reading {
+    line-height: 1.78;
+  }
+
+  .app__aspect-list small,
+  .app__transit-list li {
+    color: var(--ab-dim);
+  }
+
+  .app__transit-list li {
+    border-left-color: var(--ab-line-gold);
+  }
+
+  .app__verify-bar {
+    border-color: var(--ab-line);
+    background: color-mix(in srgb, var(--ab-ok) 6%, transparent);
+  }
+
+  .app__verify-facts > div {
+    border-color: var(--ab-line);
+    background: color-mix(in srgb, var(--ab-void) 24%, var(--ab-lift));
+  }
+
+  .app__chart-focus {
+    border-color: var(--ab-line-gold);
+    background: color-mix(in srgb, var(--ab-gold) 7%, transparent);
+    color: var(--ab-gold-hi);
+  }
+
+  /* 浅色主题下卡片底色略提亮，保持纸感 */
+  :root:has(.app--light) .app__sign-tile,
+  :root:has(.app--light) .app__quick-read button,
+  :root:has(.app--light) .app__structure-card,
+  :root:has(.app--light) .app__pattern,
+  :root:has(.app--light) .app__lot,
+  :root:has(.app--light) .app__expert-empty,
+  :root:has(.app--light) .app__planet-dossier {
+    background: color-mix(in srgb, #fffdf8 55%, var(--ab-panel-solid));
+  }
+
+  :root:has(.app--light) .app__wheel .astrolabe__svg {
+    filter: drop-shadow(0 18px 28px rgba(82, 64, 38, 0.16));
+  }
+
+  :root:has(.app--light) .app__tabs button[aria-pressed='true'] {
+    color: var(--ab-gold-hi);
+  }
+}
+
+@media screen and (max-width: 46rem) {
+  .app__tabs {
+    padding-inline: 0.4rem;
+  }
+
+  .app__tabs button {
+    min-height: 2.7rem;
+    padding-inline: 0.62rem;
+  }
+}
+
+/* ============================================================
+   读盘功能层：命主星卡、归一相位、口径切换、状态徽标、图例
+   ============================================================ */
+
+@media screen {
+  /* —— 命主星卡：一张卡里完成「是谁 / 落在哪 / 状态 / 所以呢」 —— */
+  .app__ruler-card {
+    margin-top: 0.72rem;
+    padding: 0.78rem 0.82rem 0.8rem;
+    border: 1px solid var(--ab-line);
+    border-radius: var(--ab-r-sm);
+    background:
+      radial-gradient(120% 100% at 100% 0%, color-mix(in srgb, var(--ab-gold) 7%, transparent), transparent 58%),
+      color-mix(in srgb, var(--ab-void) 18%, var(--ab-panel-solid));
+    transition: border-color var(--ab-dur-1) var(--ab-ease);
+  }
+
+  .app__ruler-card:hover {
+    border-color: var(--ab-line-hi);
+  }
+
+  .app__ruler-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .app__ruler-head h3 {
+    margin: 0.08rem 0 0;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.02rem;
+    letter-spacing: 0.1em;
+    color: var(--ab-text);
+  }
+
+  .app__ruler-head .app__expert-kicker {
+    margin: 0;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--ab-gold);
+  }
+
+  .app__ruler-switch,
+  .app__scope-switch {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 0.1rem;
+    padding: 0.14rem;
+    border: 1px solid var(--ab-line);
+    border-radius: var(--ab-r-pill);
+    background: color-mix(in srgb, var(--ab-void) 30%, transparent);
+  }
+
+  .app__ruler-switch button,
+  .app__scope-switch button {
+    min-height: 1.55rem;
+    padding: 0.12rem 0.58rem;
+    border: 1px solid transparent;
+    border-radius: var(--ab-r-pill);
+    background: transparent;
+    color: var(--ab-dim);
+    font: 500 0.68rem/1.2 var(--ab-f-sans);
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition:
+      color var(--ab-dur-1) var(--ab-ease),
+      background var(--ab-dur-1) var(--ab-ease),
+      border-color var(--ab-dur-1) var(--ab-ease);
+  }
+
+  .app__ruler-switch button:hover:not(:disabled),
+  .app__scope-switch button:hover {
+    color: var(--ab-text);
+  }
+
+  .app__ruler-switch button[aria-pressed='true'],
+  .app__scope-switch button[aria-pressed='true'] {
+    border-color: var(--ab-line-gold);
+    background: color-mix(in srgb, var(--ab-gold) 14%, transparent);
+    color: var(--ab-gold-hi);
+  }
+
+  .app__ruler-switch button:disabled {
+    opacity: 0.36;
+    cursor: default;
+  }
+
+  .app__ruler-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.68rem;
+    width: 100%;
+    margin: 0.5rem 0 0;
+    padding: 0 0 0.58rem;
+    border: 0;
+    border-bottom: 1px solid var(--ab-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ab-text);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .app__ruler-glyph {
+    display: grid;
+    place-items: center;
+    width: 2.55rem;
+    height: 2.55rem;
+    border: 1px solid var(--ab-line-gold);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ab-gold) 7%, transparent);
+    color: var(--ab-gold-hi);
+    font: 1.4rem/1 'Segoe UI Symbol', 'Apple Symbols', sans-serif;
+    transition: background var(--ab-dur-1) var(--ab-ease);
+  }
+
+  .app__ruler-main:hover .app__ruler-glyph {
+    background: color-mix(in srgb, var(--ab-gold) 15%, transparent);
+  }
+
+  .app__ruler-name {
+    display: grid;
+    gap: 0.14rem;
+    min-width: 0;
+  }
+
+  .app__ruler-name strong {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.26rem;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+  }
+
+  .app__ruler-name small,
+  .app__ruler-sign small {
+    color: var(--ab-dim);
+    font-size: 0.68rem;
+    line-height: 1.45;
+    letter-spacing: 0.02em;
+  }
+
+  .app__ruler-sign {
+    display: grid;
+    justify-items: end;
+    gap: 0.14rem;
+    text-align: right;
+  }
+
+  .app__ruler-sign b {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.04rem;
+    letter-spacing: 0.08em;
+  }
+
+  .app__ruler-sign small {
+    font-family: var(--ab-f-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app__ruler-sign small span {
+    color: var(--ab-gold);
+  }
+
+  .app__ruler-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.32rem;
+    margin-top: 0.55rem;
+  }
+
+  .app__ruler-badges .astro-badge {
+    margin-right: 0;
+  }
+
+  .app__ruler-basis {
+    margin: 0.55rem 0 0.5rem;
+    color: var(--ab-dim);
+    font-size: 0.72rem;
+    line-height: 1.68;
+    letter-spacing: 0.01em;
+  }
+
+  .app__ruler-why {
+    margin: 0;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--ab-line);
+    color: var(--ab-text);
+    font-size: 0.8rem;
+    line-height: 1.82;
+    letter-spacing: 0.01em;
+  }
+
+  .app__ruler-why span {
+    display: inline-block;
+    margin-right: 0.42rem;
+    padding: 0.02rem 0.4rem;
+    border: 1px solid var(--ab-line-gold);
+    border-radius: var(--ab-r-pill);
+    color: var(--ab-gold);
+    font: 500 0.6rem/1.55 var(--ab-f-mono);
+    letter-spacing: 0.12em;
+    vertical-align: 0.1em;
+  }
+
+  /* —— 归一化最紧相位 —— */
+  .app__aspect-sort-note {
+    margin: 0.18rem 0 0;
+    font-size: 0.7rem;
+    line-height: 1.6;
+  }
+
+  .app__aspect-metric {
+    display: grid;
+    justify-items: end;
+    gap: 0.06rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app__aspect-metric b {
+    color: var(--ab-text);
+    font: 500 0.76rem/1.25 var(--ab-f-mono);
+    letter-spacing: 0.01em;
+  }
+
+  .app__aspect-metric small {
+    font-size: 0.62rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  /* —— 星体档案状态 —— */
+  .app__dossier-badges {
+    margin: 0.1rem 0 0.2rem;
+  }
+
+  .app__dossier-solar-note {
+    margin: 0.36rem 0 0.42rem;
+    padding-left: 0.58rem;
+    border-left: 1px solid var(--ab-line-gold);
+    color: var(--ab-dim);
+    font-size: 0.73rem;
+    line-height: 1.7;
+  }
+
+  /* —— 轮盘下的相位线图例 —— */
+  .app__aspect-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.24rem 0.92rem;
+    width: 100%;
+    margin: 0.08rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.67rem;
+    color: var(--ab-dim);
+    letter-spacing: 0.015em;
+  }
+
+  .app__aspect-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+  }
+
+  .app__aspect-legend li::before {
+    content: '';
+    width: 1.15rem;
+    border-top: 1.5px solid var(--legend-ink);
+  }
+
+  .app__aspect-legend [data-family='conjunction'] {
+    --legend-ink: var(--ab-gold);
+  }
+
+  .app__aspect-legend [data-family='soft'] {
+    --legend-ink: var(--ab-azure);
+  }
+
+  .app__aspect-legend [data-family='soft']::before {
+    border-top-style: dashed;
+  }
+
+  .app__aspect-legend [data-family='hard'] {
+    --legend-ink: var(--ab-fire);
+  }
+
+  .app__aspect-legend [data-family='minor'] {
+    --legend-ink: var(--ab-dim);
+  }
+
+  .app__aspect-legend [data-family='minor']::before {
+    border-top-style: dotted;
+  }
+
+  /* 状态徽标在工作台内统一为轻量胶囊，不再沿用旧的亮橙底 */
+  .app .astro-badge {
+    margin-right: 0;
+    padding: 0.08rem 0.46rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+  }
+
+  :root:has(.app--light) .app__ruler-card {
+    background:
+      radial-gradient(120% 100% at 100% 0%, color-mix(in srgb, var(--ab-gold) 7%, transparent), transparent 58%),
+      color-mix(in srgb, #fffdf8 55%, var(--ab-panel-solid));
+  }
+}
+
+@media screen and (max-width: 30rem) {
+  .app__ruler-main {
+    gap: 0.52rem;
+  }
+
+  .app__ruler-glyph {
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: 1.2rem;
+  }
+
+  .app__ruler-name strong {
+    font-size: 1.12rem;
+  }
+
+  .app__aspect-legend {
+    gap: 0.24rem 0.7rem;
+  }
+}

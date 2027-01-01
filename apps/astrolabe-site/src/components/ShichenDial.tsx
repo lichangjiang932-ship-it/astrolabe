@@ -43,20 +43,20 @@ export function ShichenDial({ value, onChange }: ShichenDialProps) {
         <svg viewBox="0 0 260 260" role="group" aria-label="选择出生时辰">
           <defs>
             <radialGradient id="shichen-core" cx="50%" cy="42%" r="62%">
-              <stop offset="0" stopColor="#141b26" />
-              <stop offset="1" stopColor="#070a10" />
+              <stop offset="0" stopColor="#1b1712" />
+              <stop offset="1" stopColor="#0b0907" />
             </radialGradient>
           </defs>
 
-          <circle cx={cx} cy={cy} r={rOuter} fill="none" stroke="rgba(255,255,255,0.08)" />
+          <circle cx={cx} cy={cy} r={rOuter} fill="none" stroke="rgba(224,211,186,0.1)" />
           <circle cx={cx} cy={cy} r={rInner} fill="url(#shichen-core)" />
 
           {/* 夜昼分界：子至辰为夜，巳至戌为昼 */}
           <g opacity="0.5">
             <path
               d={sector(shichenAngle(SHICHEN[0]) - 15, shichenAngle(SHICHEN[4]) + 15)}
-              fill="#0a1424"
-              fillOpacity="0.55"
+              fill="#0e1214"
+              fillOpacity="0.6"
             />
           </g>
 
@@ -84,15 +84,15 @@ export function ShichenDial({ value, onChange }: ShichenDialProps) {
                 <path
                   d={sector(angle - 15, angle + 15)}
                   fill={color}
-                  fillOpacity={isOn ? 0.32 : 0.08}
-                  stroke={isOn ? color : 'rgba(255,255,255,0.08)'}
+                  fillOpacity={isOn ? 0.3 : 0.07}
+                  stroke={isOn ? color : 'rgba(224,211,186,0.1)'}
                   strokeWidth={isOn ? 1.2 : 0.5}
                 />
                 <text
                   x={glyphPos.x}
                   y={glyphPos.y}
                   fontSize="15"
-                  fill={isOn ? color : 'rgba(232,226,240,0.55)'}
+                  fill={isOn ? color : 'rgba(237,229,214,0.58)'}
                   textAnchor="middle"
                   dominantBaseline="central"
                   style={{ fontFamily: 'var(--f-display)' }}
@@ -104,7 +104,7 @@ export function ShichenDial({ value, onChange }: ShichenDialProps) {
           })}
 
           {/* 刻度 */}
-          <g stroke="rgba(255,255,255,0.14)" strokeWidth="0.7">
+          <g stroke="rgba(224,211,186,0.16)" strokeWidth="0.7">
             {Array.from({ length: 24 }, (_, i) => {
               const a = i * 15;
               const outer = at(a, rOuter + 5);
@@ -113,7 +113,7 @@ export function ShichenDial({ value, onChange }: ShichenDialProps) {
             })}
           </g>
 
-          <circle cx={cx} cy={cy} r={rInner - 1} fill="none" stroke="rgba(255,255,255,0.1)" />
+          <circle cx={cx} cy={cy} r={rInner - 1} fill="none" stroke="rgba(224,211,186,0.12)" />
         </svg>
 
         <div className="shichen__center">

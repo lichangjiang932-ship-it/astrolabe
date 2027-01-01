@@ -1,5 +1,5 @@
 import { ASPECTS, MINOR_ASPECTS } from '@astrolabe/core';
-import { ASPECT_COLOR, ASPECT_NATURE_CN } from '../site/content';
+import { ASPECT_COLOR, ASPECT_FAMILIES, ASPECT_NATURE_CN } from '../site/content';
 
 /** 相位角盘：把五种主要相位按精确角度画在一把半圆折扇上。 */
 function AspectDial() {
@@ -20,25 +20,25 @@ function AspectDial() {
     <svg viewBox="0 0 300 172" role="img" aria-label="五种主要相位的角度分布">
       <defs>
         <linearGradient id="dial-fan" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1b1433" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#0a0812" stopOpacity="0.2" />
+          <stop offset="0" stopColor="#1d1913" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#0a0907" stopOpacity="0.2" />
         </linearGradient>
       </defs>
 
       <path d={halfDisc} fill="url(#dial-fan)" />
-      <path d={baseline} fill="none" stroke="rgba(212,201,255,0.16)" strokeWidth="1" />
+      <path d={baseline} fill="none" stroke="rgba(224,211,186,0.18)" strokeWidth="1" />
 
       {/* 内圈虚线弧 */}
       <path
         d={`M ${cx - 52} ${cy} A 52 52 0 0 1 ${cx + 52} ${cy}`}
         fill="none"
-        stroke="rgba(212,201,255,0.14)"
+        stroke="rgba(224,211,186,0.14)"
         strokeWidth="0.8"
         strokeDasharray="2 4"
       />
 
       {/* 每 30° 一条刻度 */}
-      <g stroke="rgba(212,201,255,0.16)" strokeWidth="0.8">
+      <g stroke="rgba(224,211,186,0.18)" strokeWidth="0.8">
         {Array.from({ length: 7 }, (_, i) => {
           const outer = at(i * 30, r);
           const inner = at(i * 30, i % 3 === 0 ? r - 11 : r - 6);
@@ -47,7 +47,7 @@ function AspectDial() {
       </g>
 
       {ASPECTS.map((aspect) => {
-        const color = ASPECT_COLOR[aspect.id] ?? '#f2eefa';
+        const color = ASPECT_COLOR[aspect.id] ?? '#ede5d6';
         const tip = at(aspect.angle, r);
         const symbol = at(aspect.angle, r - 26);
         const degree = at(aspect.angle, r + 19);
@@ -78,7 +78,7 @@ function AspectDial() {
               x={degree.x}
               y={degree.y}
               fontSize="10.5"
-              fill="#6d6488"
+              fill="#948a7c"
               textAnchor="middle"
               dominantBaseline="central"
               style={{ fontFamily: 'ui-monospace, monospace' }}
@@ -89,7 +89,7 @@ function AspectDial() {
         );
       })}
 
-      <circle cx={cx} cy={cy} r="4" fill="#e0be85" />
+      <circle cx={cx} cy={cy} r="4" fill="#d9bb85" />
     </svg>
   );
 }
@@ -112,6 +112,24 @@ export function AspectSection() {
               与相位定义角比较，只保留偏离最小的那一个 —— 88° 判为刑相，而不是六合。
             </p>
           </header>
+
+          <div className="aspect-families" data-reveal>
+            <p className="aspect-families__label">四族色标 · COLOR KEY</p>
+            <div className="aspect-families__grid">
+              {ASPECT_FAMILIES.map((family) => (
+                <div className="aspect-family" key={family.id}>
+                  <i style={{ background: family.color }} aria-hidden="true" />
+                  <div>
+                    <b>{family.name}</b>
+                    <span>{family.note}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="aspect-families__note">
+              下表与盘面的连线只按这四族着色；右侧「性质」标签仍逐条说明顺畅、张力或融合。
+            </p>
+          </div>
 
           <div className="aspects">
             <div className="aspect-dial" data-reveal>

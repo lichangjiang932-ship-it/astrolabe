@@ -35,34 +35,34 @@ export const SIGN_LATIN: Record<SignId, string> = {
   pisces: 'Pisces',
 };
 
-/** 元素配色（与站点 CSS 变量一致，沿用主线的柔彩）。 */
+/** 元素配色：低饱和矿物色，只用于图表与图例，不铺满界面。 */
 export const ELEMENT_COLOR: Record<string, string> = {
-  fire: '#f19d95',
-  earth: '#b7d897',
-  air: '#ccb5fb',
-  water: '#8ccfdc',
+  fire: '#c18d79',
+  earth: '#a6a081',
+  air: '#aaa4b2',
+  water: '#809ba8',
 };
 
 /**
  * 十二星座各自的主色。
  *
- * 不是随机取色：四个元素各占一段色域 —— 火象是珊瑚与蜜金、土象是苔绿与古铜、
- * 风象是天蓝与薄荷、水象是青与紫罗兰。星体环因此形成一条完整光谱，
- * 同时仍能靠色相归属读出元素。
+ * 不是随机取色：四个元素各占一段色域 —— 火象是陶土与蜜金、土象是苔绿与古铜、
+ * 风象是雾蓝与灰紫、水象是青灰与黛蓝。整体压低了饱和与明度，
+ * 让十二色环像旧星图上的矿物颜料，而不是霓虹灯带。
  */
 export const SIGN_COLOR: Record<SignId, string> = {
-  aries: '#ff9e8a',
-  taurus: '#f0c98f',
-  gemini: '#a9c4ff',
-  cancer: '#8fd8e8',
-  leo: '#ffcf7a',
-  virgo: '#b6dc8a',
-  libra: '#f4b3dd',
-  scorpio: '#c79cf0',
-  sagittarius: '#ffab7d',
-  capricorn: '#cbb694',
-  aquarius: '#8ae8d8',
-  pisces: '#9fb4ff',
+  aries: '#c58d7b',
+  taurus: '#b6a37d',
+  gemini: '#a6a9b5',
+  cancer: '#86a3ac',
+  leo: '#c9a26f',
+  virgo: '#a5aa8a',
+  libra: '#b5a2a6',
+  scorpio: '#918fa3',
+  sagittarius: '#c29773',
+  capricorn: '#a89b85',
+  aquarius: '#90a5ac',
+  pisces: '#909cb2',
 };
 
 /** 星体中文名。 */
@@ -79,17 +79,28 @@ export const PLANET_CN: Record<string, string> = {
   pluto: '冥王星',
 };
 
-/** 相位配色（与站点 CSS 变量一致）。 */
+/**
+ * 相位配色：按「四族」统一着色 —— 合相为金，和谐（六合 / 拱）为雾蓝，
+ * 挑战（刑 / 冲）为陶土，补充与次要相位为灰褐。颜色表达家族，文字标签说明性质。
+ */
 export const ASPECT_COLOR: Record<string, string> = {
-  conjunction: '#f7c7a4',
-  sextile: '#98ddd0',
-  square: '#f19d95',
-  trine: '#a9c4ff',
-  opposition: '#f5a5b5',
-  semisextile: '#9a8fb5',
-  semisquare: '#d9a86a',
-  quincunx: '#857a9e',
+  conjunction: '#c9a66b',
+  sextile: '#8ea5b4',
+  square: '#b88272',
+  trine: '#8ea5b4',
+  opposition: '#b88272',
+  semisextile: '#948a7c',
+  semisquare: '#948a7c',
+  quincunx: '#948a7c',
 };
+
+/** 相位四族：用于图例与颜色归并。 */
+export const ASPECT_FAMILIES: { id: string; name: string; note: string; color: string }[] = [
+  { id: 'conjunction', name: '合相', note: '0° · 两股能量重叠', color: ASPECT_COLOR.conjunction },
+  { id: 'harmonious', name: '和谐', note: '60° / 120° · 顺畅协作', color: ASPECT_COLOR.sextile },
+  { id: 'challenging', name: '挑战', note: '90° / 180° · 张力与拉扯', color: ASPECT_COLOR.square },
+  { id: 'supplementary', name: '补充', note: '30° / 45° / 135° / 150° · 次要微调', color: ASPECT_COLOR.semisquare },
+];
 
 /** 相位性质中文名。 */
 export const ASPECT_NATURE_CN: Record<string, string> = {
@@ -98,18 +109,18 @@ export const ASPECT_NATURE_CN: Record<string, string> = {
   neutral: '融合',
 };
 
-/** 十星各自的色相：由日月的暖金渐次走向外行星的冷色。 */
+/** 十星各自的色相：由日月的暖金渐次走向外行星的青灰与黛紫。 */
 export const PLANET_COLOR: Record<string, string> = {
-  sun: '#ffd9a0',
-  moon: '#f7d9c8',
-  mercury: '#a9c4ff',
-  venus: '#f5a5b5',
-  mars: '#f19d95',
-  jupiter: '#f0c98f',
-  saturn: '#cbb694',
-  uranus: '#8ae8d8',
-  neptune: '#9fb4ff',
-  pluto: '#c79cf0',
+  sun: '#d8b67a',
+  moon: '#d9c9b3',
+  mercury: '#a9a6b0',
+  venus: '#c79a98',
+  mars: '#bb8674',
+  jupiter: '#b99b74',
+  saturn: '#a69a83',
+  uranus: '#8fa7a2',
+  neptune: '#8b9eb0',
+  pluto: '#9b8fa1',
 };
 
 /**
@@ -117,26 +128,26 @@ export const PLANET_COLOR: Record<string, string> = {
  * 1-5-9、2-6-10、3-7-11、4-8-12 各成一组，对应四元素。
  */
 export const HOUSE_COLOR: Record<number, string> = {
-  1: '#f19d95',
-  5: '#f19d95',
-  9: '#f19d95',
-  2: '#b7d897',
-  6: '#b7d897',
-  10: '#b7d897',
-  3: '#ccb5fb',
-  7: '#ccb5fb',
-  11: '#ccb5fb',
-  4: '#8ccfdc',
-  8: '#8ccfdc',
-  12: '#8ccfdc',
+  1: '#c18d79',
+  5: '#c18d79',
+  9: '#c18d79',
+  2: '#a6a081',
+  6: '#a6a081',
+  10: '#a6a081',
+  3: '#aaa4b2',
+  7: '#aaa4b2',
+  11: '#aaa4b2',
+  4: '#809ba8',
+  8: '#809ba8',
+  12: '#809ba8',
 };
 
 /** 四种盘式各自的强调色。 */
 export const MODE_COLOR: Record<string, string> = {
-  Natal: '#f0c27b',
-  Synastry: '#ef6ba8',
-  Return: '#ff7a5e',
-  Progression: '#63e0d2',
+  Natal: '#c9a66b',
+  Synastry: '#bf9391',
+  Return: '#bf8d7c',
+  Progression: '#8ea5a3',
 };
 
 /**
@@ -146,18 +157,18 @@ export const MODE_COLOR: Record<string, string> = {
  * 向下滚动就像沿着一条光谱移动，这是页面不显得单调的主要来源。
  */
 export const SECTION_ACCENT: Record<string, string> = {
-  precision: '#98ddd0',
-  live: '#f7c7a4',
-  origins: '#ffcf7a',
-  ancient: '#d7a374',
-  modern: '#b6dc8a',
-  signs: '#f5a5b5',
-  houses: '#a9c4ff',
-  planets: '#f19d95',
-  aspects: '#c79cf0',
-  modes: '#8ae8d8',
-  factcheck: '#ff9e8a',
-  engine: '#f0c98f',
+  precision: '#9aaea6',
+  live: '#d0b58c',
+  origins: '#d2b27c',
+  ancient: '#b79a78',
+  modern: '#a3aa8a',
+  signs: '#c59a95',
+  houses: '#9ba8b3',
+  planets: '#bf8b7a',
+  aspects: '#a69ba9',
+  modes: '#9aa89d',
+  factcheck: '#c58f80',
+  engine: '#c8aa7a',
 };
 
 export const ELEMENT_LABEL: Record<string, string> = {

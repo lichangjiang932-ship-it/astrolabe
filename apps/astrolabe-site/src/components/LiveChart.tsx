@@ -5,6 +5,7 @@ import {
   SIGNS,
   computeNatalChart,
   getCityById,
+  interpretChart,
   searchCities,
   signOf,
   splitDegree,
@@ -145,6 +146,39 @@ export function LiveChart() {
     if (!chart) return [];
     return [...chart.aspects].sort((a, b) => a.orb - b.orb).slice(0, 6);
   }, [chart]);
+
+  /** 读盘路径：直接复用内核的解读报告，把规则与文本留在 @astrolabe/core。 */
+  const reading = useMemo(() => {
+    if (!chart) return null;
+    const report = interpretChart(chart);
+    const sunPlacement = chart.placements.find((p) => p.planet === 'sun')!;
+    const moonPlacement = chart.placements.find((p) => p.planet === 'moon')!;
+    const sunPlanet = chart.planets.find((p) => p.id === 'sun')!;
+    const moonPlanet = chart.planets.find((p) => p.id === 'moon')!;
+    const tightest = tightAspects[0] ?? null;
+    return {
+      summary: report.summary,
+      keywords: report.keywords,
+      asc: describe(chart.angles.ascendant),
+      sun: {
+        sign: SIGNS[sunPlacement.sign].name,
+        house: sunPlacement.house,
+        degree: describe(sunPlanet.longitude).degree,
+      },
+      moon: {
+        sign: SIGNS[moonPlacement.sign].name,
+        house: moonPlacement.house,
+        degree: describe(moonPlanet.longitude).degree,
+      },
+      ruler: report.items.find((item) => item.id === 'chart-ruler') ?? null,
+      tightest,
+      tightestText: tightest
+        ? (report.items.find(
+            (item) => item.id === `aspect-${tightest.from}-${tightest.to}`,
+          )?.text ?? '')
+        : '',
+    };
+  }, [chart, tightAspects]);
 
   /** 每个宫位里的星体。 */
   const houseOccupants = useMemo(() => {
@@ -325,25 +359,25 @@ export function LiveChart() {
                   <div className="live__readout">
                     <Readout
                       label="太阳 · Sun"
-                      color="#ffd9a0"
+                      color="#d8b67a"
                       value={describe(chart.planets.find((p) => p.id === 'sun')!.longitude)}
                       meta={`${chart.placements.find((p) => p.planet === 'sun')!.house} 宫`}
                     />
                     <Readout
                       label="月亮 · Moon"
-                      color="#f7d9c8"
+                      color="#d9c9b3"
                       value={describe(chart.planets.find((p) => p.id === 'moon')!.longitude)}
                       meta={`${chart.placements.find((p) => p.planet === 'moon')!.house} 宫`}
                     />
                     <Readout
                       label="上升 · Asc"
-                      color="#f19d95"
+                      color="#bf8b7a"
                       value={describe(chart.angles.ascendant)}
                       meta={`${SIGNS[signOf(chart.angles.ascendant)].name} · 命宫`}
                     />
                     <Readout
                       label="命主星 · Ruler"
-                      color="#f7c7a4"
+                      color="#d0b58c"
                       value={
                         chart.chartRuler
                           ? {
@@ -415,6 +449,92 @@ export function LiveChart() {
 
           {chart && (
             <div className="live__panels" data-reveal style={{ '--d': '120ms' } as React.CSSProperties}>
+              {reading && (
+                <section className="reading" aria-label="读盘路径">
+                  <div className="reading__intro">
+                    <p className="reading__kicker">Reading Path · 读盘路径</p>
+                    <h3 className="reading__title">先看三件事，再读整张盘</h3>
+                    <p className="reading__summary">{reading.summary}</p>
+                    <div className="reading__keywords" aria-label="盘面关键词">
+                      {reading.keywords.map((keyword) => (
+                        <span key={keyword}>{keyword}</span>
+                      ))}
+                    </div>
+                    <p className="reading__source">
+                      以上总基调与解读文字由内核 <code>interpretChart()</code> 依当前盘面实时生成；
+                      改出生时间、地点或宫位制，结论会随之变化。
+                    </p>
+                  </div>
+
+                  <div className="reading__steps">
+                    <article className="reading__step">
+                      <span className="reading__idx">01 / 三主轴</span>
+                      <h4>人格的三重底色</h4>
+                      <dl className="reading__axes">
+                        <div>
+                          <dt>上升 · ASC</dt>
+                          <dd>
+                            <b>{reading.asc.name}</b>
+                            <span>{reading.asc.degree} · 第一宫</span>
+                            <small>面对世界的第一道滤镜：外在风格与第一印象。</small>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>太阳 · SUN</dt>
+                          <dd>
+                            <b>{reading.sun.sign}</b>
+                            <span>{reading.sun.degree} · 第 {reading.sun.house} 宫</span>
+                            <small>意识核心、生命力与人生方向。</small>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>月亮 · MOON</dt>
+                          <dd>
+                            <b>{reading.moon.sign}</b>
+                            <span>{reading.moon.degree} · 第 {reading.moon.house} 宫</span>
+                            <small>情感需求、反应模式与内在安全感。</small>
+                          </dd>
+                        </div>
+                      </dl>
+                    </article>
+
+                    <article className="reading__step">
+                      <span className="reading__idx">02 / 命主星</span>
+                      <h4>{reading.ruler?.title ?? '命主星'}</h4>
+                      <p>
+                        {reading.ruler
+                          ? reading.ruler.text.replace(/\n+/g, ' ')
+                          : '这张盘未找到命主星信息。'}
+                      </p>
+                      {chart.chartRuler && (
+                        <p className="reading__aside">
+                          命主星是命宫宫头星座的守护星 —— 它落在哪里，人生重心就容易被牵到哪里。
+                        </p>
+                      )}
+                    </article>
+
+                    <article className="reading__step">
+                      <span className="reading__idx">03 / 最紧相位</span>
+                      <h4>
+                        {reading.tightest
+                          ? `${reading.tightest.name} · 容许度 ${reading.tightest.orb.toFixed(2)}°`
+                          : '没有落入容许度的相位'}
+                      </h4>
+                      <p>
+                        {reading.tightest
+                          ? reading.tightestText.replace(/\n+/g, ' ')
+                          : '当前设置下，星体之间没有形成主要相位。可以打开次要相位，观察更细微的联结。'}
+                      </p>
+                      {reading.tightest && (
+                        <p className="reading__aside">
+                          实际角距 {reading.tightest.angle.toFixed(1)}°，偏离定义角越小，这股张力越集中。
+                        </p>
+                      )}
+                    </article>
+                  </div>
+                </section>
+              )}
+
               <div className="panel">
                 <h3 className="panel__title">
                   元素与模式分布
@@ -449,7 +569,7 @@ export function LiveChart() {
                           className="bar__fill"
                           style={{
                             width: `${(chart.distribution[modality] / 10) * 100}%`,
-                            background: 'rgba(242,238,250,0.42)',
+                            background: 'rgba(237,229,214,0.36)',
                           }}
                         />
                       </div>

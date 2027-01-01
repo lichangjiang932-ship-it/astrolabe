@@ -48,11 +48,11 @@ export const SHICHEN: readonly Shichen[] = [
 
 /** 五行配色。 */
 export const WUXING_COLOR: Record<Wuxing, string> = {
-  木: '#a0dfbd',
-  火: '#f19d95',
-  土: '#f0c98f',
-  金: '#e6dfd0',
-  水: '#8ccfdc',
+  木: '#96a892',
+  火: '#c08a76',
+  土: '#b8a57f',
+  金: '#d8cfc0',
+  水: '#7e9ba8',
 };
 
 /** 由出生日期与时辰，得到代表时刻与前后各一小时的区间。 */

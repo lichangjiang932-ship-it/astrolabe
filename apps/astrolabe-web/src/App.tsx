@@ -321,6 +321,14 @@ export function App() {
                 {synastry ? <p><span className="app__legend-dot" /> A 方内盘 <span className="app__legend-dot app__legend-dot--accent" /> B 方外圈</p> : null}
                 {transit ? <p><span className="app__legend-dot app__legend-dot--accent" /> 外圈金色为行运星体</p> : null}
                 <p>星体符号为避免重叠会错开，连线端点指向实际黄经。</p>
+                {!synastry && timedChart && showAspects ? (
+                  <ul className="app__aspect-legend" aria-label="相位连线图例">
+                    <li data-family="conjunction">合相 · 黄铜实线</li>
+                    <li data-family="soft">柔和（六合 / 拱）· 灰蓝短划</li>
+                    <li data-family="hard">张力（刑 / 冲）· 陶土实线 / 长划</li>
+                    <li data-family="minor">次要 · 石墨点线</li>
+                  </ul>
+                ) : null}
                 {returns?.value ? <p>{returns.value.date.toISOString().slice(0, 19).replace('T', ' ')} UTC · 黄经偏差 {returns.value.deviation.toFixed(5)}°</p> : null}
                 {progression?.value ? <p>推运年龄 {progression.value.ageYears.toFixed(2)} 岁 · 目标 {progressionDate}</p> : null}
                 {!synastry ? <ul className="app__element-legend" aria-label="星座元素颜色"><li data-element="fire">火象</li><li data-element="earth">土象</li><li data-element="air">风象</li><li data-element="water">水象</li></ul> : null}
@@ -347,7 +355,7 @@ export function App() {
                 {synastry && currentTab !== 'verify' && synastryTab === 'synastry' ? <SynastryPanel synastry={synastry} /> : null}
                 {synastry && currentTab !== 'verify' && synastryTab === 'composite' && composite?.value ? <CompositePanel composite={composite.value} /> : null}
                 {synastry && currentTab !== 'verify' && synastryTab === 'composite' && composite?.error ? <p className="app__notice" role="alert">中点盘未生成：{composite.error}</p> : null}
-                {currentTab === 'overview' && timedChart ? <ChartOverview chart={timedChart} theme={theme} patterns={patterns} traditional={traditional} onPlanet={showPlanet} onAspects={() => setTab('aspects')} onPatterns={() => setTab('patterns')} onTraditional={() => setTab('traditional')} /> : null}
+                {currentTab === 'overview' && timedChart ? <ChartOverview chart={timedChart} theme={theme} patterns={patterns} traditional={traditional} orbs={settings.orbs} onPlanet={showPlanet} onAspects={() => setTab('aspects')} onPatterns={() => setTab('patterns')} onTraditional={() => setTab('traditional')} /> : null}
                 {currentTab === 'overview' && dateChart ? <DateOnlyOverview chart={dateChart} onPlanet={showPlanet} /> : null}
                 {currentTab === 'patterns' && timedChart ? <PatternAtlas chart={timedChart} patterns={patterns} theme={theme} selection={focusedPattern} onSelect={(pattern) => {
                   setPatternId(pattern?.id);
@@ -368,7 +376,7 @@ export function App() {
                 {currentTab === 'planets' && active ? (
                   <>
                     <h3 className="app__section-title">{dateChart ? '参考星体位置' : '星体落位'}</h3>
-                    {timedChart && report && selectedPlanet ? <PlanetDossier chart={timedChart} report={report} planetId={selectedPlanet} theme={theme} /> : null}
+                    {timedChart && report && selectedPlanet ? <PlanetDossier chart={timedChart} report={report} planetId={selectedPlanet} theme={theme} orbs={settings.orbs} /> : null}
                     <div className="app__table-scroll"><PlanetsTable chart={active} showTransitColumn={Boolean(transit)} transitLongitudes={transitPositions} highlightPlanet={selectedPlanet} /></div>
                   </>
                 ) : null}

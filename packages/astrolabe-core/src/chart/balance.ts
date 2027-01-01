@@ -1,6 +1,16 @@
-import { ELEMENT_NAMES, MODALITY_NAMES, PLANETS, type Element, type Modality } from '../constants';
-import type { NatalChart, PlanetId } from '../types';
-import { DEG, RAD } from '../utils/angles';
+import { ELEMENT_NAMES, MODALITY_NAMES, PLANETS, SIGNS, type Element, type Modality } from '../constants';
+import type { Distribution, NatalChart, PlanetId } from '../types';
+import { DEG, RAD, signOf } from '../utils/angles';
+
+/** 统计口径：十星现代盘，或只计日、月、水、金、火、木、土的传统七曜。 */
+export type BalanceScope = 'ten' | 'seven';
+
+export const BALANCE_SCOPE_LABELS: Record<BalanceScope, string> = {
+  ten: '十星',
+  seven: '七曜',
+};
+
+const TRADITIONAL_SEVEN: readonly PlanetId[] = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'];
 
 /** 元素 / 模式分布中的一项。 */
 export interface BalanceSlice<T extends string> {
@@ -26,6 +36,8 @@ export interface PlanetDeclination {
 }
 
 export interface ChartBalance {
+  /** 本次统计采用的口径。 */
+  scope: BalanceScope;
   /** 参与统计的行星总数（通常为 10：日、月、水、金、火、木、土、天、海、冥）。 */
   total: number;
   elements: BalanceSlice<Element>[];
@@ -88,12 +100,22 @@ function slices<T extends string>(
 /**
  * 盘面平衡分析：元素与模式占比、半球分布、赤纬与出界。
  *
- * 统计口径与 core 的 distribution 一致（只计十颗行星，不计上升、天顶与交点）；
+ * 默认统计口径与 core 的 distribution 一致（只计十颗行星，不计上升、天顶与交点）；
+ * 传入 scope = 'seven' 时只计七曜，重新按所选行星计算元素、模式、半球与赤纬；
  * 半球分布需要宫位落点，只有时间盘才有意义，日期盘的四个计数均为 0。
  */
-export function analyzeBalance(chart: NatalChart): ChartBalance {
-  const { distribution } = chart;
-  const total = chart.planets.length;
+export function analyzeBalance(chart: NatalChart, scope: BalanceScope = 'ten'): ChartBalance {
+  const selected = scope === 'seven'
+    ? chart.planets.filter((planet) => TRADITIONAL_SEVEN.includes(planet.id))
+    : chart.planets;
+  const selectedIds = new Set(selected.map((planet) => planet.id));
+  const distribution: Distribution = { fire: 0, earth: 0, air: 0, water: 0, cardinal: 0, fixed: 0, mutable: 0 };
+  for (const planet of selected) {
+    const sign = SIGNS[signOf(planet.longitude)];
+    distribution[sign.element] += 1;
+    distribution[sign.modality] += 1;
+  }
+  const total = selected.length;
 
   const elements = slices(ELEMENT_ORDER, ELEMENT_NAMES, distribution, total);
   const modalities = slices(MODALITY_ORDER, MODALITY_NAMES, distribution, total);
@@ -103,6 +125,7 @@ export function analyzeBalance(chart: NatalChart): ChartBalance {
 
   const hemispheres = { east: 0, west: 0, above: 0, below: 0 };
   for (const placement of chart.placements ?? []) {
+    if (!selectedIds.has(placement.planet)) continue;
     const { house } = placement;
     if (!house || house < 1 || house > 12) continue;
     if (house >= 10 || house <= 3) hemispheres.east += 1;
@@ -112,7 +135,7 @@ export function analyzeBalance(chart: NatalChart): ChartBalance {
   }
 
   const declinations: PlanetDeclination[] = [];
-  for (const planet of chart.planets) {
+  for (const planet of selected) {
     const declination = equatorialDeclination(planet.longitude, planet.latitude ?? 0, chart.obliquity);
     const name = PLANETS.find((def) => def.id === planet.id)?.name ?? planet.id;
     declinations.push({
@@ -126,6 +149,7 @@ export function analyzeBalance(chart: NatalChart): ChartBalance {
   }
 
   return {
+    scope,
     total,
     elements,
     modalities,

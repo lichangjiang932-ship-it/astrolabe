@@ -97,4 +97,21 @@ describe('盘面平衡', () => {
     expect(found).not.toBeNull();
     expect(found!.planet).toBe('moon');
   });
+
+  it('七曜口径只计日月与五颗传统行星，并按该范围重算占比与半球', () => {
+    const seven = analyzeBalance(chart, 'seven');
+    expect(seven.scope).toBe('seven');
+    expect(seven.total).toBe(7);
+    expect(seven.declinations.map((item) => item.planet)).toEqual([
+      'sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn',
+    ]);
+    expect(seven.elements.reduce((sum, item) => sum + item.count, 0)).toBe(7);
+    expect(seven.modalities.reduce((sum, item) => sum + item.count, 0)).toBe(7);
+    expect(seven.elements.reduce((sum, item) => sum + item.percent, 0)).toBeCloseTo(100, 5);
+    expect(seven.hemispheres.east + seven.hemispheres.west).toBe(7);
+    expect(seven.hemispheres.above + seven.hemispheres.below).toBe(7);
+    const three = chart.planets.filter((p) => ['uranus', 'neptune', 'pluto'].includes(p.id));
+    expect(three).toHaveLength(3);
+    expect(seven.total).toBe(balance.total - three.length);
+  });
 });
